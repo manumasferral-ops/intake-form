@@ -246,7 +246,7 @@
   .man-sheet.open .man-sheet-body { display: block; }
   .man-sheet-hint { font-size: 11px; color: var(--text3); margin-bottom: 10px; line-height: 1.45; }
   .man-sheet-sentence-label { font-size: 11px; font-weight: 600; color: var(--text2); margin-bottom: 4px; }
-  .man-sheet-sentence { width: 100%; min-height: 56px; font-family: 'DM Sans', sans-serif; font-size: 13px; line-height: 1.5; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); resize: vertical; margin-bottom: 12px; }
+  .man-sheet-sentence { width: 100%; min-height: 88px; font-family: 'DM Sans', sans-serif; font-size: 13px; line-height: 1.5; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); resize: vertical; margin-bottom: 12px; }
   .man-sheet-sentence:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
   .man-sheet-grid { display: grid; grid-template-columns: 36px 1fr; gap: 4px 10px; font-family: 'DM Mono', monospace; font-size: 12px; margin-bottom: 12px; }
   .man-sheet-grid .col-lbl { color: var(--text3); font-weight: 600; }
@@ -254,6 +254,12 @@
   .man-sheet-grid .col-val.auto { color: var(--accent); }
   .man-sheet-grid .col-val.missing { color: var(--danger); font-style: italic; }
   .man-sheet-grid .col-val.note { color: var(--text3); font-style: italic; }
+  .man-sheet-row-label { font-size: 12px; font-weight: 600; color: var(--text2); margin: 10px 0 6px; }
+  .man-sheet-row-label:first-child { margin-top: 0; }
+  .man-sheet-companion-block { background: #e8f4fc; border: 1px solid #b8d9ef; border-radius: var(--radius-sm); padding: 8px 10px 10px; margin-bottom: 8px; }
+  .man-sheet-companion-block .man-sheet-row-label { color: #1a5a8a; margin-top: 0; }
+  html[data-theme="dark"] .man-sheet-companion-block { background: #1a2a38; border-color: #2d4a5a; }
+  html[data-theme="dark"] .man-sheet-companion-block .man-sheet-row-label { color: #7eb8e0; }
   .man-sheet-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .man-sheet-warn { font-size: 11px; color: var(--danger); margin-top: 8px; display: none; }
   .man-sheet-warn.show { display: block; }
@@ -328,7 +334,7 @@
     <div>
       <div class="header-title">Auto Accident Intake Form</div>
       <div class="header-sub">Personal Injury · Accidente de Auto</div>
-      <span class="form-version" id="form-version" data-build="2026-06-15.3">Intake v2.6.2 · Jun 2026 · MAN col G state</span>
+      <span class="form-version" id="form-version" data-build="2026-06-15.4">Intake v2.6.3 · Jun 2026 · MAN companions</span>
     </div>
     <div class="header-date">
       <div id="hdate"></div>
@@ -431,7 +437,7 @@
         <span class="section-chevron" style="transform:none;">▾</span>
       </div>
       <div class="man-sheet-body">
-        <p class="man-sheet-hint">Copy into your MAN tab — one value per cell (A–M). Source (E) is exactly what you typed in the form. Clinic (J) is only what you type below — never the Hospital name from Medical. Column N stays blank. H, I, L auto-fill.</p>
+        <p class="man-sheet-hint">Copy into your MAN tab — one value per cell (A–M). <strong>Driver</strong> = main row. <strong>Companions</strong> = light blue rows directly under the driver. Source (E) is exactly what you typed. Clinic (J) is only what you enter below — never Hospital. Column N stays blank. H, I, L auto-fill.</p>
         <div class="grid-2 gap-top" style="margin-bottom:10px;">
           <div class="field">
             <label>Language / Idioma <span class="es">(column K)</span></label>
@@ -447,7 +453,7 @@
         </div>
         <div class="man-sheet-sentence-label">Sentence / Oración — tap to select all, then copy</div>
         <textarea class="man-sheet-sentence" id="man-sheet-sentence" readonly onclick="this.select()" aria-label="MAN sheet sentence"></textarea>
-        <div class="man-sheet-grid" id="man-sheet-grid" aria-live="polite"></div>
+        <div id="man-sheet-rows" aria-live="polite"></div>
         <div class="man-sheet-warn" id="man-sheet-warn"></div>
         <div class="man-sheet-actions">
           <button type="button" class="btn btn-primary" onclick="copyManSheetSentence()">Copy sentence / Copiar oración</button>
@@ -2043,7 +2049,8 @@ function renderCompanions() {
   companions.forEach(function(id) { setupArcGISAddressGroup(resolveAddrGroup('c' + id)); });
   companions.forEach(function(id) { updateCompanionAge(id); });
   if (typeof applyA11yRoles === 'function') applyA11yRoles(list);
-  if (typeof updateProgress === 'function') updateProgress();
+  if (typeof onFormSync === 'function') onFormSync();
+  else if (typeof updateProgress === 'function') updateProgress();
 }
 
 // ============================================================
@@ -3225,11 +3232,8 @@ function manAccidentStateName() {
   return '';
 }
 
-function buildManSheetData() {
-  var nm = manSplitName(v('name'));
-  var clientV = getTog('client_vehicle-tg');
-  var mCol = /^V[123]$/.test(clientV) ? clientV : '';
-  // Column J: clinic only from #man_clinic — never #hospital (ER/hospital ≠ injury clinic).
+function buildManSheetRow(fullName, mCol) {
+  var nm = manSplitName(fullName);
   var clinicEl = document.getElementById('man_clinic');
   var clinicRaw = clinicEl && clinicEl.value.trim();
   var clinic = clinicRaw ? manUpper(clinicRaw) : '';
@@ -3247,12 +3251,47 @@ function buildManSheetData() {
     J: { val: clinic, label: 'clinic' },
     K: { val: lang, label: 'language' },
     L: { val: 'YES', auto: true, label: 'YES' },
-    M: { val: mCol, label: 'client vehicle V1/V2/V3' }
+    M: { val: mCol || '', label: 'client vehicle V1/V2/V3' }
   };
 }
 
-function manSheetSentenceText() {
-  var data = buildManSheetData();
+function buildManSheetBundle() {
+  var clientV = getTog('client_vehicle-tg');
+  var driverM = /^V[123]$/.test(clientV) ? clientV : '';
+  var bundle = {
+    driver: {
+      role: 'driver',
+      label: 'Driver / Conductor (main row)',
+      data: buildManSheetRow(v('name'), driverM)
+    },
+    companions: []
+  };
+  companions.forEach(function(cid, idx) {
+    bundle.companions.push({
+      role: 'companion',
+      label: 'Companion ' + (idx + 1) + ' / Acompañante ' + (idx + 1) + ' — light blue under driver / azul claro bajo conductor',
+      data: buildManSheetRow(v('c' + cid + '_name'), 'V3'),
+      cid: cid
+    });
+  });
+  return bundle;
+}
+
+function buildManSheetData() {
+  return buildManSheetBundle().driver.data;
+}
+
+function manSheetGridHTML(data) {
+  var cols = ['A','B','C','D','E','F','G','H','I','J','K','L','M'];
+  return cols.map(function(col) {
+    var d = data[col];
+    var cls = 'col-val' + (d.auto ? ' auto' : '') + (d.note ? ' note' : '') + (!d.val && !d.note ? ' missing' : '');
+    var display = d.note ? ('(' + d.label + ')') : (d.val || '(missing / falta)');
+    return '<span class="col-lbl">' + col + '</span><span class="' + cls + '">' + display + '</span>';
+  }).join('');
+}
+
+function manRowSentenceParts(data) {
   var parts = [];
   if (data.B.val) parts.push('signup ' + data.B.val);
   if (data.C.val || data.D.val) parts.push(((data.C.val || '—') + ' ' + (data.D.val || '')).trim());
@@ -3264,10 +3303,21 @@ function manSheetSentenceText() {
   if (data.K.val) parts.push(data.K.val);
   parts.push('YES');
   if (data.M.val) parts.push('client ' + data.M.val);
-  var sentence = parts.join(', ') + '.';
-  sentence += ' Column A: next seq # in ' + (data.G.val || 'state') + ' cluster.';
-  sentence += ' Column N: leave blank.';
-  return sentence;
+  return parts.join(', ');
+}
+
+function manSheetSentenceText() {
+  var bundle = buildManSheetBundle();
+  var driver = bundle.driver.data;
+  var lines = [];
+  lines.push('Driver: ' + manRowSentenceParts(driver) + '. Column A: next seq # in ' + (driver.G.val || 'state') + ' cluster. Column N: leave blank.');
+  bundle.companions.forEach(function(c, idx) {
+    lines.push('Companion ' + (idx + 1) + ': ' + manRowSentenceParts(c.data) + ' — paste in light blue row under driver / fila azul claro bajo conductor.');
+  });
+  if (bundle.companions.length) {
+    lines.push('Companions: copy each to the light blue rows directly under the driver in your MAN tab.');
+  }
+  return lines.join('\n\n');
 }
 
 function setManSheetVisible(show, scroll) {
@@ -3289,48 +3339,66 @@ function toggleManSheetPanel() {
 }
 
 function renderManSheetPreview() {
-  var grid = document.getElementById('man-sheet-grid');
+  var rowsEl = document.getElementById('man-sheet-rows');
   var warn = document.getElementById('man-sheet-warn');
   var sentenceEl = document.getElementById('man-sheet-sentence');
-  if (!grid) return;
-  var data = buildManSheetData();
-  var cols = ['A','B','C','D','E','F','G','H','I','J','K','L','M'];
-  grid.innerHTML = cols.map(function(col) {
-    var d = data[col];
-    var cls = 'col-val' + (d.auto ? ' auto' : '') + (d.note ? ' note' : '') + (!d.val && !d.note ? ' missing' : '');
-    var display = d.note ? ('(' + d.label + ')') : (d.val || '(missing / falta)');
-    return '<span class="col-lbl">' + col + '</span><span class="' + cls + '">' + display + '</span>';
-  }).join('');
+  if (!rowsEl) return;
+  var bundle = buildManSheetBundle();
+  var driver = bundle.driver.data;
+  var html = '<div class="man-sheet-row-label">' + bundle.driver.label + '</div>';
+  html += '<div class="man-sheet-grid">' + manSheetGridHTML(driver) + '</div>';
+  bundle.companions.forEach(function(c) {
+    html += '<div class="man-sheet-companion-block">';
+    html += '<div class="man-sheet-row-label">' + c.label + '</div>';
+    html += '<div class="man-sheet-grid">' + manSheetGridHTML(c.data) + '</div>';
+    html += '</div>';
+  });
+  rowsEl.innerHTML = html;
   if (sentenceEl) sentenceEl.value = manSheetSentenceText();
   if (warn) {
     var msgs = [];
-    if (!data.C.val || !data.D.val) msgs.push('Name missing / Falta nombre');
-    if (!data.E.val) msgs.push('Source missing / Falta fuente');
-    if (!data.F.val) msgs.push('DOA missing / Falta fecha accidente');
-    if (!data.G.val) msgs.push('State missing (column G) — set accident state / Falta estado');
-    if (!data.J.val) msgs.push('Clinic (J) missing — enter above / Falta clínica');
-    if (!data.M.val) {
-      var cv = getTog('client_vehicle-tg');
-      if (cv && !/^V[123]$/.test(cv)) msgs.push('Column M must be V1, V2, or V3 — pick in Case Info / Columna M debe ser V1, V2 o V3');
-      else msgs.push('Client vehicle (M) missing — pick V1/V2/V3 / Falta vehículo cliente');
+    var started = !!(v('name') || v('source') || v('dol') || v('accident_state') || v('state'));
+    if (started) {
+      if (!driver.C.val || !driver.D.val) msgs.push('Driver name missing / Falta nombre conductor');
+      if (!driver.E.val) msgs.push('Source missing / Falta fuente');
+      if (!driver.F.val) msgs.push('DOA missing / Falta fecha accidente');
+      if (!driver.G.val) msgs.push('State missing (column G) — set accident state / Falta estado');
+      if (!driver.J.val) msgs.push('Clinic (J) missing — enter above / Falta clínica');
+      if (!driver.M.val) {
+        var cv = getTog('client_vehicle-tg');
+        if (cv && !/^V[123]$/.test(cv)) msgs.push('Column M must be V1, V2, or V3 — pick in Case Info / Columna M debe ser V1, V2 o V3');
+        else msgs.push('Driver vehicle (M) missing — pick V1/V2/V3 / Falta vehículo conductor');
+      }
+      bundle.companions.forEach(function(c, idx) {
+        if (!c.data.C.val && !c.data.D.val) msgs.push('Companion ' + (idx + 1) + ' name missing / Falta nombre acompañante ' + (idx + 1));
+      });
     }
     warn.textContent = msgs.join(' · ');
     warn.classList.toggle('show', msgs.length > 0);
   }
 }
 
-function manSheetLabeledText() {
-  var data = buildManSheetData();
+function manSheetLabeledBlock(data, heading) {
   var cols = ['A','B','C','D','E','F','G','H','I','J','K','L','M'];
-  return cols.map(function(col) {
+  var block = (heading ? heading + '\n' : '') + cols.map(function(col) {
     var d = data[col];
     if (d.note) return col + ': (assign in sheet / asignar en hoja)';
     return col + ': ' + (d.val || '');
-  }).join('\n') + '\n\n(N — PROCESADO: leave blank / dejar vacío)';
+  }).join('\n');
+  return block;
 }
 
-function manSheetTabRow(fromCol, toCol) {
-  var data = buildManSheetData();
+function manSheetLabeledText() {
+  var bundle = buildManSheetBundle();
+  var parts = [manSheetLabeledBlock(bundle.driver.data, '--- Driver / Conductor (main row) ---')];
+  bundle.companions.forEach(function(c, idx) {
+    parts.push(manSheetLabeledBlock(c.data, '--- Companion ' + (idx + 1) + ' (light blue under driver / azul claro bajo conductor) ---'));
+  });
+  return parts.join('\n\n') + '\n\n(N — PROCESADO: leave blank / dejar vacío)';
+}
+
+function manSheetTabRow(fromCol, toCol, data) {
+  data = data || buildManSheetData();
   var cols = ['A','B','C','D','E','F','G','H','I','J','K','L','M'];
   var start = cols.indexOf(fromCol);
   var end = cols.indexOf(toCol);
@@ -3339,6 +3407,15 @@ function manSheetTabRow(fromCol, toCol) {
     if (d.note) return '';
     return d.val || '';
   }).join('\t');
+}
+
+function manSheetAllTabRows() {
+  var bundle = buildManSheetBundle();
+  var lines = [manSheetTabRow('B', 'M', bundle.driver.data)];
+  bundle.companions.forEach(function(c) {
+    lines.push(manSheetTabRow('B', 'M', c.data));
+  });
+  return lines.join('\n');
 }
 
 function copyManSheetSentence() {
@@ -3356,9 +3433,9 @@ function copyManSheetLabeled() {
 }
 
 function copyManSheetTabRow() {
-  var text = manSheetTabRow('B', 'M');
+  var text = manSheetAllTabRows();
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(function() { showToast('B–M copied (Tab) — paste then Tab cell by cell / B–M copiado'); }).catch(function() { window.prompt('Copy / Copiar:', text); });
+    navigator.clipboard.writeText(text).then(function() { showToast('B–M copied (Tab) — driver + companions / B–M copiado'); }).catch(function() { window.prompt('Copy / Copiar:', text); });
   } else { window.prompt('Copy / Copiar:', text); }
 }
 
