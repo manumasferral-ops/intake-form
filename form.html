@@ -339,7 +339,7 @@
     <div>
       <div class="header-title">Auto Accident Intake Form</div>
       <div class="header-sub">Personal Injury · Accidente de Auto</div>
-      <span class="form-version" id="form-version" data-build="2026-09-20.1">Intake v2.9.0 · Dec 2026 · Multiple BI</span>
+      <span class="form-version" id="form-version" data-build="2026-09-20.1">Intake v2.9.1 · Dec 2026 · Apt / Unit</span>
     </div>
     <div class="header-date">
       <div id="hdate"></div>
@@ -571,6 +571,10 @@
             <button type="button" class="btn" onclick="dismissAddressVerification()">Keep current / Mantener actual</button>
           </div>
         </div>
+      </div>
+      <div class="field gap-top">
+        <label>Apt / Unit <span class="es">/ Apto / Unidad</span></label>
+        <input type="text" id="address2" placeholder="Apt 4B, Unit 12…" autocomplete="address-line2">
       </div>
       <div class="grid-3 gap-top">
         <div class="field"><label>City <span class="es">/ Ciudad</span></label><input type="text" id="city" placeholder="Miami"></div>
@@ -2143,7 +2147,7 @@ function generatePDF() {
   sec('Client Info / Información del Cliente');
   row([['Full name / Nombre',v('name')],['DOB / Nacimiento',formatDate(v('dob'))]]);
   row([['Phone / Teléfono',v('tel')],['Email / Correo',v('email')]]);
-  fld('Address / Dirección', [v('address'),v('city'),v('state'),v('zip')].filter(Boolean).join(', '));
+  fld('Address / Dirección', [[v('address'),v('address2')].filter(Boolean).join(' '),v('city'),v('state'),v('zip')].filter(Boolean).join(', '));
   const ssnVal = document.getElementById('ssn').disabled ? document.getElementById('ssn').value : v('ssn');
   row([['Marital / Estado civil',v('marital')],['SSN last 4',ssnVal||v('ssn')],['Health ins.',v('health_ins')]]);
 
@@ -3776,7 +3780,7 @@ function buildSummaryText() {
   lines.push('--- Client / Cliente ---');
   lines.push('Name: ' + (v('name') || '(missing)') + ' | DOB: ' + formatDate(v('dob')));
   lines.push('Phone: ' + (v('tel') || '(missing)') + ' | Email: ' + v('email'));
-  var addr = [v('address'), v('city'), v('state'), v('zip')].filter(Boolean).join(', ');
+  var addr = [[v('address'), v('address2')].filter(Boolean).join(' '), v('city'), v('state'), v('zip')].filter(Boolean).join(', ');
   if (addr) {
     var badge = document.getElementById('addr-verify-badge');
     var verified = badge && !badge.hidden && badge.classList.contains('verified');
