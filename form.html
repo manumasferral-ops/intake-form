@@ -59,12 +59,17 @@
     margin-bottom: 1rem; overflow: visible; box-shadow: var(--shadow-sm);
     border-left: 4px solid var(--border2);
   }
-  #sec-client { border-left-color: #3d7ae8; }
   #sec-case { border-left-color: #7c5cdb; }
-  #sec-companion { border-left-color: #9a6b3a; }
+  #sec-client { border-left-color: #3d7ae8; }
+  #sec-story { border-left-color: #4a7c9b; }
   #sec-medical { border-left-color: #1a9a6a; }
+  #sec-companion { border-left-color: #9a6b3a; }
+  #sec-work { border-left-color: #6b7c3a; }
   #sec-vehicles { border-left-color: #c45c26; }
+  #sec-insurance { border-left-color: #2a7a8c; }
+  .extra-bi[hidden], #add-bi-btn[hidden] { display: none !important; }
   #sec-notes { border-left-color: #5c5b56; }
+  #sec-extra { border-left-color: #8a8880; }
   .section-head {
     padding: 13px 18px; background: var(--surface2); border-bottom: 1px solid var(--border);
     border-radius: var(--radius) var(--radius) 0 0;
@@ -334,47 +339,11 @@
     <div>
       <div class="header-title">Auto Accident Intake Form</div>
       <div class="header-sub">Personal Injury · Accidente de Auto</div>
-      <span class="form-version" id="form-version" data-build="2026-06-15.4">Intake v2.6.3 · Jun 2026 · MAN companions</span>
+      <span class="form-version" id="form-version" data-build="2026-09-20.1">Intake v2.9.0 · Dec 2026 · Multiple BI</span>
     </div>
     <div class="header-date">
       <div id="hdate"></div>
       <div class="intake-ref">Session ref / Ref. de sesión: <span id="intake-ref"></span></div>
-    </div>
-  </div>
-
-  <div class="firm-bar">
-    <label>Law Firm / Firma de abogados</label>
-    <input type="text" id="firm" placeholder="Enter law firm name / Nombre de la firma...">
-  </div>
-
-  <div class="firm-bar" style="flex-direction:column;align-items:stretch;">
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;">
-      <label>Source / Fuente <span class="required">*</span></label>
-      <div id="f-source" style="flex:1;display:flex;align-items:center;gap:8px;min-width:200px;">
-        <input type="text" id="source" placeholder="Source abbreviation / Abreviatura de fuente" style="flex:1;" aria-required="true" aria-describedby="err-source" aria-invalid="false">
-        <span class="err-msg" id="err-source" role="alert">Required / Requerido</span>
-      </div>
-    </div>
-    <div class="toggle-group source-quick" id="source-quick-tg" aria-label="Common sources">
-      <div class="tog" onclick="setSourceQuick(this)" data-src="AV">AV</div>
-      <div class="tog" onclick="setSourceQuick(this)" data-src="Zen">Zen</div>
-      <div class="tog" onclick="setSourceQuick(this)" data-src="SMS">SMS</div>
-      <div class="tog" onclick="setSourceQuick(this)" data-src="Web">Web</div>
-      <div class="tog" onclick="setSourceQuick(this)" data-src="Referral">Referral / Referido</div>
-      <div class="tog" onclick="setSourceQuick(this)" data-src="Walk-in">Walk-in</div>
-    </div>
-  </div>
-
-  <div class="firm-bar">
-    <label>Case type / Tipo de caso</label>
-    <div class="toggle-group" id="casetype-tg" style="flex:1;">
-      <div class="tog" onclick="tog(this,'casetype-tg')">Personal Auto</div>
-      <div class="tog" onclick="tog(this,'casetype-tg')">Possible Commercial / Posible Comercial</div>
-      <div class="tog" onclick="tog(this,'casetype-tg')">Trucking / Camión</div>
-      <div class="tog" onclick="tog(this,'casetype-tg')">Slip &amp; Fall</div>
-      <div class="tog" onclick="tog(this,'casetype-tg')">Workers Comp</div>
-      <div class="tog" onclick="tog(this,'casetype-tg')">Rideshare</div>
-      <div class="tog" onclick="tog(this,'casetype-tg')">Other / Otro</div>
     </div>
   </div>
 
@@ -388,12 +357,16 @@
     </div>
     <div class="req-chips" id="req-chips" aria-label="Required fields"></div>
     <div class="nav-pills" style="margin-top:10px;">
-      <button type="button" class="nav-pill" data-section="sec-client" onclick="jumpToSection('sec-client')">Client</button>
       <button type="button" class="nav-pill" data-section="sec-case" onclick="jumpToSection('sec-case')">Case</button>
+      <button type="button" class="nav-pill" data-section="sec-client" onclick="jumpToSection('sec-client')">Client</button>
+      <button type="button" class="nav-pill" data-section="sec-story" onclick="jumpToSection('sec-story')">Police</button>
+      <button type="button" class="nav-pill" data-section="sec-medical" onclick="jumpToSection('sec-medical')">Injuries</button>
       <button type="button" class="nav-pill" data-section="sec-companion" onclick="jumpToSection('sec-companion')">Companions</button>
-      <button type="button" class="nav-pill" data-section="sec-medical" onclick="jumpToSection('sec-medical')">Medical</button>
+      <button type="button" class="nav-pill" data-section="sec-work" onclick="jumpToSection('sec-work')">Work</button>
       <button type="button" class="nav-pill" data-section="sec-vehicles" onclick="jumpToSection('sec-vehicles')">Vehicles</button>
+      <button type="button" class="nav-pill" data-section="sec-insurance" onclick="jumpToSection('sec-insurance')">PIP / BI</button>
       <button type="button" class="nav-pill" data-section="sec-notes" onclick="jumpToSection('sec-notes')">Notes</button>
+      <button type="button" class="nav-pill" data-section="sec-extra" onclick="jumpToSection('sec-extra')">Extra</button>
     </div>
     <div class="toolbar-actions">
       <button type="button" class="btn" onclick="jumpToFirstMissing()" title="Scroll to first empty required field">Missing fields</button>
@@ -420,7 +393,7 @@
       <span class="draft-status" id="draft-status">No draft saved</span>
       <div class="draft-io">
         <button class="btn" onclick="saveDraft()" style="padding:6px 14px;font-size:13px;">Save draft / Guardar</button>
-        <button class="btn" onclick="newDraft()" style="padding:6px 14px;font-size:13px;">New / Nuevo</button>
+        <button class="btn" onclick="startFreshIntake()" style="padding:6px 14px;font-size:13px;">New / Nuevo</button>
         <button class="btn" onclick="exportDrafts()" style="padding:6px 14px;font-size:13px;" title="Download backup JSON">Export</button>
         <button class="btn" onclick="document.getElementById('draft-import-file').click()" style="padding:6px 14px;font-size:13px;" title="Restore from backup JSON">Import</button>
         <button type="button" class="btn" id="btn-toggle-man" onclick="toggleManSheetPanel()" style="padding:6px 14px;font-size:13px;" title="Show MAN week sheet copy block / Mostrar hoja MAN">📊 MAN sheet</button>
@@ -442,8 +415,8 @@
           <div class="field">
             <label>Language / Idioma <span class="es">(column K)</span></label>
             <div class="toggle-group" id="man_lang-tg">
-              <div class="tog active" onclick="tog(this,'man_lang-tg'); renderManSheetPreview()">SPANISH</div>
-              <div class="tog" onclick="tog(this,'man_lang-tg'); renderManSheetPreview()">ENGLISH</div>
+              <div class="tog active" onclick="tog(this,'man_lang-tg'); syncManLanguageToIntake(); renderManSheetPreview()">SPANISH</div>
+              <div class="tog" onclick="tog(this,'man_lang-tg'); syncManLanguageToIntake(); renderManSheetPreview()">ENGLISH</div>
             </div>
           </div>
           <div class="field">
@@ -479,6 +452,79 @@
     </div>
   </div>
 
+  <!-- CASE HEADER — type, signed, state, source, DOL, time -->
+  <div class="section" id="sec-case">
+    <div class="section-head" onclick="toggleSection(this)">
+      <div class="section-head-inner"><span class="section-head-title">Case / Caso</span><div style="display:flex;align-items:center;gap:7px;"><span class="sec-dot" id="sec-dot-case"></span><span class="section-chevron">▾</span></div></div>
+    </div>
+    <div class="section-body">
+      <div class="grid-2">
+        <div class="field">
+          <label>Type of case <span class="es">/ Tipo de caso</span></label>
+          <div class="toggle-group" id="casetype-tg">
+            <div class="tog active" onclick="tog(this,'casetype-tg')">Personal Auto</div>
+            <div class="tog" onclick="tog(this,'casetype-tg')">Possible Commercial / Posible Comercial</div>
+            <div class="tog" onclick="tog(this,'casetype-tg')">Trucking / Camión</div>
+            <div class="tog" onclick="tog(this,'casetype-tg')">Slip &amp; Fall</div>
+            <div class="tog" onclick="tog(this,'casetype-tg')">Workers Comp</div>
+            <div class="tog" onclick="tog(this,'casetype-tg')">Rideshare</div>
+            <div class="tog" onclick="tog(this,'casetype-tg')">Other / Otro</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Signed <span class="es">/ Fecha de firma</span></label>
+          <input type="date" id="signed">
+        </div>
+      </div>
+      <div class="grid-2 gap-top">
+        <div class="field">
+          <label>State of accident <span class="es">/ Estado del accidente</span></label>
+          <div class="dol-quick">
+          <select id="accident_state" style="flex:1;">
+            <option value="">— Select state —</option>
+            <option>Alabama (AL)</option><option>Alaska (AK)</option><option>Arizona (AZ)</option><option>Arkansas (AR)</option><option>California (CA)</option><option>Colorado (CO)</option><option>Connecticut (CT)</option><option>Delaware (DE)</option><option>Florida (FL)</option><option>Georgia (GA)</option><option>Hawaii (HI)</option><option>Idaho (ID)</option><option>Illinois (IL)</option><option>Indiana (IN)</option><option>Iowa (IA)</option><option>Kansas (KS)</option><option>Kentucky (KY)</option><option>Louisiana (LA)</option><option>Maine (ME)</option><option>Maryland (MD)</option><option>Massachusetts (MA)</option><option>Michigan (MI)</option><option>Minnesota (MN)</option><option>Mississippi (MS)</option><option>Missouri (MO)</option><option>Montana (MT)</option><option>Nebraska (NE)</option><option>Nevada (NV)</option><option>New Hampshire (NH)</option><option>New Jersey (NJ)</option><option>New Mexico (NM)</option><option>New York (NY)</option><option>North Carolina (NC)</option><option>North Dakota (ND)</option><option>Ohio (OH)</option><option>Oklahoma (OK)</option><option>Oregon (OR)</option><option>Pennsylvania (PA)</option><option>Rhode Island (RI)</option><option>South Carolina (SC)</option><option>South Dakota (SD)</option><option>Tennessee (TN)</option><option>Texas (TX)</option><option>Utah (UT)</option><option>Vermont (VT)</option><option>Virginia (VA)</option><option>Washington (WA)</option><option>West Virginia (WV)</option><option>Wisconsin (WI)</option>            <option>Wyoming (WY)</option>
+          </select>
+          <button type="button" class="btn btn-icon" onclick="copyClientStateToAccident()" title="Use client address state">= Client</button>
+          </div>
+        </div>
+        <div class="field"></div>
+      </div>
+      <div class="grid-2 gap-top">
+        <div class="field" id="f-source">
+          <label>Source / Fuente <span class="required">*</span></label>
+          <input type="text" id="source" placeholder="AV, Zen, SMS, ATL…" aria-required="true" aria-describedby="err-source" aria-invalid="false">
+          <span class="err-msg" id="err-source" role="alert">Required / Requerido</span>
+          <div class="toggle-group source-quick" id="source-quick-tg" aria-label="Common sources">
+            <div class="tog" onclick="setSourceQuick(this)" data-src="AV">AV</div>
+            <div class="tog" onclick="setSourceQuick(this)" data-src="Zen">Zen</div>
+            <div class="tog" onclick="setSourceQuick(this)" data-src="SMS">SMS</div>
+            <div class="tog" onclick="setSourceQuick(this)" data-src="Web">Web</div>
+            <div class="tog" onclick="setSourceQuick(this)" data-src="Referral">Referral / Referido</div>
+            <div class="tog" onclick="setSourceQuick(this)" data-src="Walk-in">Walk-in</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Source name <span class="es">/ Nombre de la fuente</span></label>
+          <input type="text" id="source_name" placeholder="Manolito, Marco…">
+        </div>
+      </div>
+      <div class="grid-2 gap-top">
+        <div class="field" id="f-dol">
+          <label>Date of Loss <span class="es">/ Fecha del Accidente</span> <span class="required">*</span></label>
+          <div class="dol-quick">
+            <input type="date" id="dol" aria-required="true" aria-describedby="err-dol" aria-invalid="false">
+            <button type="button" class="btn btn-icon" onclick="setDolToday()" title="Set to today">Today</button>
+          </div>
+          <span class="err-msg" id="err-dol" role="alert">Required / Requerido</span>
+        </div>
+        <div class="field">
+          <label>Time <span class="es">/ Hora</span></label>
+          <input type="time" id="dol_time">
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- CLIENT INFO -->
   <div class="section" id="sec-client">
     <div class="section-head" onclick="toggleSection(this)">
@@ -491,11 +537,6 @@
           <input type="text" id="name" placeholder="First Last" aria-required="true" aria-describedby="err-name" aria-invalid="false">
           <span class="err-msg" id="err-name" role="alert">Required / Requerido</span>
         </div>
-        <div class="field">
-          <label>Date of birth <span class="es">/ Fecha de nacimiento</span></label>
-          <input type="date" id="dob" onchange="updateAge()">
-          <span class="age-badge" id="dob-age" style="display:none;"></span>
-        </div>
         <div class="field" id="f-tel">
           <label>Phone <span class="es">/ Teléfono</span> <span class="required">*</span></label>
           <input type="tel" id="tel" placeholder="+1 (305) 000-0000" aria-required="true" aria-describedby="err-tel" aria-invalid="false">
@@ -504,6 +545,11 @@
         <div class="field">
           <label>Email <span class="es">/ Correo electrónico</span></label>
           <input type="email" id="email" placeholder="example@email.com">
+        </div>
+        <div class="field">
+          <label>Date of birth <span class="es">/ Fecha de nacimiento</span></label>
+          <input type="date" id="dob" onchange="updateAge()">
+          <span class="age-badge" id="dob-age" style="display:none;"></span>
         </div>
       </div>
       <div class="field gap-top" id="f-address-block">
@@ -551,107 +597,20 @@
           <input type="text" id="ssn" maxlength="4" placeholder="XXXX" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'')">
         </div>
         <div class="field">
-          <label>Emergency contact <span class="es">/ Contacto de emergencia</span></label>
-          <input type="text" id="emergency" placeholder="Name — Phone">
+          <label>Health insurance <span class="es">/ Seguro médico</span></label>
+          <input type="text" id="health_ins" placeholder="Provider name">
         </div>
       </div>
     </div>
   </div>
 
-
-
-  <!-- CASE INFO -->
-  <div class="section" id="sec-case">
+  <!-- DESCRIPTION + POLICE -->
+  <div class="section" id="sec-story">
     <div class="section-head" onclick="toggleSection(this)">
-      <div class="section-head-inner"><span class="section-head-title">Case Info / Información del Caso</span><div style="display:flex;align-items:center;gap:7px;"><span class="sec-dot" id="sec-dot-case"></span><span class="section-chevron">▾</span></div></div>
+      <div class="section-head-inner"><span class="section-head-title">Description &amp; Police / Descripción y Policía</span><div style="display:flex;align-items:center;gap:7px;"><span class="sec-dot" id="sec-dot-story"></span><span class="section-chevron">▾</span></div></div>
     </div>
     <div class="section-body">
-      <div class="grid-3">
-        <div class="field" id="f-dol">
-          <label>Date of Loss <span class="es">/ Fecha del Accidente</span> <span class="required">*</span></label>
-          <div class="dol-quick">
-            <input type="date" id="dol" aria-required="true" aria-describedby="err-dol" aria-invalid="false">
-            <button type="button" class="btn btn-icon" onclick="setDolToday()" title="Set to today">Today</button>
-          </div>
-          <span class="err-msg" id="err-dol" role="alert">Required / Requerido</span>
-        </div>
-        <div class="field">
-          <label>Approx. Time of Accident <span class="es">/ Hora Aproximada</span></label>
-          <input type="time" id="dol_time">
-        </div>
-      </div>
-      <div class="grid-3 gap-top">
-        <div class="field">
-          <label>State of accident <span class="es">/ Estado del accidente</span></label>
-          <div class="dol-quick">
-          <select id="accident_state" style="flex:1;">
-            <option value="">— Select state —</option>
-            <option>Alabama (AL)</option><option>Alaska (AK)</option><option>Arizona (AZ)</option><option>Arkansas (AR)</option><option>California (CA)</option><option>Colorado (CO)</option><option>Connecticut (CT)</option><option>Delaware (DE)</option><option>Florida (FL)</option><option>Georgia (GA)</option><option>Hawaii (HI)</option><option>Idaho (ID)</option><option>Illinois (IL)</option><option>Indiana (IN)</option><option>Iowa (IA)</option><option>Kansas (KS)</option><option>Kentucky (KY)</option><option>Louisiana (LA)</option><option>Maine (ME)</option><option>Maryland (MD)</option><option>Massachusetts (MA)</option><option>Michigan (MI)</option><option>Minnesota (MN)</option><option>Mississippi (MS)</option><option>Missouri (MO)</option><option>Montana (MT)</option><option>Nebraska (NE)</option><option>Nevada (NV)</option><option>New Hampshire (NH)</option><option>New Jersey (NJ)</option><option>New Mexico (NM)</option><option>New York (NY)</option><option>North Carolina (NC)</option><option>North Dakota (ND)</option><option>Ohio (OH)</option><option>Oklahoma (OK)</option><option>Oregon (OR)</option><option>Pennsylvania (PA)</option><option>Rhode Island (RI)</option><option>South Carolina (SC)</option><option>South Dakota (SD)</option><option>Tennessee (TN)</option><option>Texas (TX)</option><option>Utah (UT)</option><option>Vermont (VT)</option><option>Virginia (VA)</option><option>Washington (WA)</option><option>West Virginia (WV)</option><option>Wisconsin (WI)</option>            <option>Wyoming (WY)</option>
-          </select>
-          <button type="button" class="btn btn-icon" onclick="copyClientStateToAccident()" title="Use client address state">= Client</button>
-          </div>
-        </div>
-        <div class="field">
-          <label>Fault <span class="es">/ Responsabilidad</span></label>
-          <select id="fault">
-            <option value="">— Select —</option>
-            <option>Other party / Tercero responsable</option>
-            <option>Client / Cliente responsable</option>
-            <option>Shared / Compartida</option>
-            <option>Unknown / Desconocido</option>
-            <option>No fault / No culpable</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Client position <span class="es">/ Posición del cliente</span></label>
-          <select id="position">
-            <option value="">— Select —</option>
-            <option>Driver / Conductor</option>
-            <option>Passenger / Pasajero</option>
-            <option>Pedestrian / Peatón</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Client is vehicle <span class="es">/ El cliente es el vehículo</span></label>
-          <div class="toggle-group" id="client_vehicle-tg">
-            <div class="tog" onclick="tog(this,'client_vehicle-tg')">V1</div>
-            <div class="tog active" onclick="tog(this,'client_vehicle-tg')">V2</div>
-            <div class="tog" onclick="tog(this,'client_vehicle-tg')">V3</div>
-            <div class="tog" onclick="tog(this,'client_vehicle-tg')">V4</div>
-            <div class="tog" onclick="tog(this,'client_vehicle-tg')">V5</div>
-            <div class="tog" onclick="tog(this,'client_vehicle-tg')">V6</div>
-            <div class="tog" onclick="tog(this,'client_vehicle-tg')">N/A</div>
-          </div>
-        </div>
-      </div>
-      <div class="grid-2 gap-top">
-        <div class="field">
-          <label>Police report <span class="es">/ Reporte policial</span></label>
-          <div class="toggle-group" id="police-tg" style="margin-bottom:6px;">
-            <div class="tog" onclick="tog(this,'police-tg')">Yes / Sí</div>
-            <div class="tog" onclick="tog(this,'police-tg')">No</div>
-            <div class="tog" onclick="tog(this,'police-tg')">Pending / Pendiente</div>
-          </div>
-          <input type="text" id="police_report_num" placeholder="Report # / Número de reporte">
-        </div>
-        <div class="field">
-          <label>Rideshare <span class="es">/ Transporte por app</span></label>
-          <div class="toggle-group" id="rideshare-tg">
-            <div class="tog" onclick="tog(this,'rideshare-tg')">Uber</div>
-            <div class="tog" onclick="tog(this,'rideshare-tg')">Lyft</div>
-            <div class="tog" onclick="tog(this,'rideshare-tg')">DoorDash</div>
-            <div class="tog" onclick="tog(this,'rideshare-tg')">Instacart</div>
-            <div class="tog" onclick="tog(this,'rideshare-tg')">Amazon Flex</div>
-            <div class="tog" onclick="tog(this,'rideshare-tg')">Walmart Spark</div>
-            <div class="tog" onclick="tog(this,'rideshare-tg')">Spark Drive</div>
-            <div class="tog" onclick="tog(this,'rideshare-tg')">Shipt</div>
-            <div class="tog" onclick="tog(this,'rideshare-tg')">Grubhub</div>
-            <div class="tog" onclick="tog(this,'rideshare-tg')">Other / Otro</div>
-            <div class="tog" onclick="tog(this,'rideshare-tg')">None / Ninguno</div>
-          </div>
-        </div>
-      </div>
-      <div class="field gap-top">
+      <div class="field">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
           <label>Description <span class="es">— type in Spanish / escribe en español</span></label>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -669,54 +628,39 @@
           <textarea id="description_translated" placeholder="English translation will appear here..." style="min-height:64px;background:var(--surface2);color:var(--text2);"></textarea>
         </div>
       </div>
+      <div class="field gap-top">
+        <label>Police report number <span class="es">/ Número de reporte</span></label>
+        <div class="toggle-group" id="police-tg" style="margin-bottom:6px;">
+          <div class="tog" onclick="tog(this,'police-tg')">Yes / Sí</div>
+          <div class="tog" onclick="tog(this,'police-tg')">No</div>
+          <div class="tog" onclick="tog(this,'police-tg')">Pending / Pendiente</div>
+        </div>
+        <input type="text" id="police_report_num" placeholder="Report # / Número de reporte">
+      </div>
+      <div class="grid-3 gap-top">
+        <div class="field">
+          <label>County <span class="es">/ Condado</span></label>
+          <input type="text" id="police_county" placeholder="County">
+        </div>
+        <div class="field">
+          <label>City <span class="es">/ Ciudad (policía)</span></label>
+          <input type="text" id="police_city" placeholder="City of the report">
+        </div>
+        <div class="field">
+          <label>Department <span class="es">/ Departamento</span></label>
+          <input type="text" id="police_dept" placeholder="Police department / Departamento de policía">
+        </div>
+      </div>
     </div>
   </div>
 
-
-
-  <!-- COMPANION -->
-  <div class="section" id="sec-companion">
-    <div class="section-head" onclick="toggleSection(this)">
-      <div class="section-head-inner"><span class="section-head-title">Companions / Acompañantes</span><div style="display:flex;align-items:center;gap:7px;"><span class="sec-dot" id="sec-dot-companion"></span><span class="section-chevron">▾</span></div></div>
-    </div>
-    <div class="section-body">
-      <div class="vehicle-list" id="companion-list">
-        <div style="font-size:13px;color:var(--text3);padding:4px 0;">No companions added / Sin acompañantes agregados</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-        <button type="button" class="add-vehicle-btn" onclick="addCompanion()" style="margin-top:0;flex:1;">+ Add companion / Agregar acompañante</button>
-        <button type="button" class="btn" onclick="copyClientToLastCompanion()" style="margin-top:0;white-space:nowrap;" title="Copy name, phone, email, address to most recent companion">Copy client → companion</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MEDICAL & EMPLOYMENT -->
+  <!-- MEDICAL -->
   <div class="section" id="sec-medical">
     <div class="section-head" onclick="toggleSection(this)">
-      <div class="section-head-inner"><span class="section-head-title">Medical &amp; Employment / Médico y Empleo</span><div style="display:flex;align-items:center;gap:7px;"><span class="sec-dot" id="sec-dot-medical"></span><span class="section-chevron">▾</span></div></div>
+      <div class="section-head-inner"><span class="section-head-title">Injuries / Lesiones</span><div style="display:flex;align-items:center;gap:7px;"><span class="sec-dot" id="sec-dot-medical"></span><span class="section-chevron">▾</span></div></div>
     </div>
     <div class="section-body">
-      <div class="grid-3">
-        <div class="field">
-          <label>Hospital</label>
-          <input type="text" id="hospital" placeholder="Hospital name">
-        </div>
-        <div class="field">
-          <label>Rescue <span class="es">/ Rescate</span></label>
-          <div class="toggle-group" id="rescue-tg">
-            <div class="tog" onclick="tog(this,'rescue-tg')">Yes / Sí</div>
-            <div class="tog" onclick="tog(this,'rescue-tg')">No</div>
-          </div>
-        </div>
-        <div class="field">
-          <label>Currently treating? <span class="es">/ ¿En tratamiento?</span></label>
-          <div class="toggle-group" id="treating-tg">
-            <div class="tog" onclick="tog(this,'treating-tg')">Yes / Sí</div>
-            <div class="tog" onclick="tog(this,'treating-tg')">No</div>
-          </div>
-        </div>
-      </div>
-      <div class="field gap-top">
+      <div class="field">
         <label>Injuries — select affected body areas <span class="es">/ Lesiones — áreas afectadas</span></label>
         <input type="text" class="injury-filter" id="injury-filter" placeholder="Filter injuries… neck, back, knee / Filtrar: cuello, espalda…" oninput="filterInjuryZones(this.value)">
         <div class="body-zones" id="body-zones">
@@ -754,19 +698,91 @@
         </div>
         <textarea id="injury_notes" placeholder="Additional injury notes / Notas adicionales..." style="min-height:48px; margin-top:8px;"></textarea>
       </div>
-      <div class="grid-3 gap-top">
-        <div class="field"><label>Health insurance <span class="es">/ Seguro médico</span></label><input type="text" id="health_ins" placeholder="Provider name"></div>
-        <div class="field"><label>Employer <span class="es">/ Empleador</span></label><input type="text" id="job" placeholder="Company name"></div>
-        <div class="field"><label>Hourly wage <span class="es">/ Salario por hora</span></label><input type="text" id="wage" placeholder="$0.00"></div>
-      </div>
-      <div class="field gap-top">
-        <label>Prior accidents or claims <span class="es">/ Accidentes o reclamos previos</span></label>
-        <textarea id="priors" placeholder="Describe prior accidents, injuries, or claims..." style="min-height:48px;"></textarea>
+      <div class="grid-2 gap-top">
+        <div class="field">
+          <label>Hospital</label>
+          <input type="text" id="hospital" placeholder="Hospital name">
+        </div>
+        <div class="field">
+          <label>Rescue <span class="es">/ Rescate</span></label>
+          <div class="toggle-group" id="rescue-tg">
+            <div class="tog" onclick="tog(this,'rescue-tg')">Yes / Sí</div>
+            <div class="tog" onclick="tog(this,'rescue-tg')">No</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- COMPANION -->
+  <div class="section" id="sec-companion">
+    <div class="section-head" onclick="toggleSection(this)">
+      <div class="section-head-inner"><span class="section-head-title">Companions / Acompañantes</span><div style="display:flex;align-items:center;gap:7px;"><span class="sec-dot" id="sec-dot-companion"></span><span class="section-chevron">▾</span></div></div>
+    </div>
+    <div class="section-body">
+      <div class="vehicle-list" id="companion-list">
+        <div style="font-size:13px;color:var(--text3);padding:4px 0;">No companions added / Sin acompañantes agregados</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <button type="button" class="add-vehicle-btn" onclick="addCompanion()" style="margin-top:0;flex:1;">+ Add companion / Agregar acompañante</button>
+        <button type="button" class="btn" onclick="copyClientToLastCompanion()" style="margin-top:0;white-space:nowrap;" title="Copy name, phone, email, address to most recent companion">Copy client → companion</button>
+      </div>
+    </div>
+  </div>
 
+  <!-- WORK / RIDESHARE -->
+  <div class="section" id="sec-work">
+    <div class="section-head" onclick="toggleSection(this)">
+      <div class="section-head-inner"><span class="section-head-title">Work &amp; Rideshare / Trabajo y App</span><div style="display:flex;align-items:center;gap:7px;"><span class="sec-dot" id="sec-dot-work"></span><span class="section-chevron">▾</span></div></div>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>Rideshare <span class="es">/ Transporte por app</span></label>
+        <div class="toggle-group" id="rideshare-tg">
+          <div class="tog" onclick="tog(this,'rideshare-tg')">Uber</div>
+          <div class="tog" onclick="tog(this,'rideshare-tg')">Lyft</div>
+          <div class="tog" onclick="tog(this,'rideshare-tg')">DoorDash</div>
+          <div class="tog" onclick="tog(this,'rideshare-tg')">Instacart</div>
+          <div class="tog" onclick="tog(this,'rideshare-tg')">Amazon Flex</div>
+          <div class="tog" onclick="tog(this,'rideshare-tg')">Walmart Spark</div>
+          <div class="tog" onclick="tog(this,'rideshare-tg')">Spark Drive</div>
+          <div class="tog" onclick="tog(this,'rideshare-tg')">Shipt</div>
+          <div class="tog" onclick="tog(this,'rideshare-tg')">Grubhub</div>
+          <div class="tog" onclick="tog(this,'rideshare-tg')">Other / Otro</div>
+          <div class="tog" onclick="tog(this,'rideshare-tg')">None / Ninguno</div>
+        </div>
+      </div>
+      <div class="grid-2 gap-top">
+        <div class="field"><label>Job <span class="es">/ Empleo</span></label><input type="text" id="job" placeholder="Company name"></div>
+        <div class="field">
+          <label>Earnings <span class="es">/ Ingresos</span></label>
+          <div class="toggle-group" id="wage_period-tg" style="margin-bottom:6px;">
+            <div class="tog" onclick="tog(this,'wage_period-tg')">Hourly / Hora</div>
+            <div class="tog" onclick="tog(this,'wage_period-tg')">Daily / Diario</div>
+            <div class="tog" onclick="tog(this,'wage_period-tg')">Weekly / Semanal</div>
+            <div class="tog" onclick="tog(this,'wage_period-tg')">Monthly / Mensual</div>
+          </div>
+          <input type="text" id="wage" placeholder="Amount / Monto">
+        </div>
+      </div>
+      <div class="field gap-top">
+        <label>Lost work days <span class="es">/ Días perdidos — Sí / No / Cuántos días</span></label>
+        <div class="toggle-group" id="lost_work-tg" style="margin-bottom:6px;">
+          <div class="tog" onclick="tog(this,'lost_work-tg')">Yes / Sí</div>
+          <div class="tog" onclick="tog(this,'lost_work-tg')">No</div>
+        </div>
+        <input type="text" id="lost_work_days" placeholder="Cuántos días / # of days" inputmode="numeric" oninput="this.value=this.value.replace(/[^\d]/g,'')">
+      </div>
+      <div class="field gap-top">
+        <label>Prior accidents <span class="es">/ Accidentes o reclamos previos</span></label>
+        <textarea id="priors" placeholder="Describe prior accidents, injuries, or claims..." style="min-height:48px;"></textarea>
+      </div>
+      <div class="field gap-top">
+        <label>Emergency contact <span class="es">/ Contacto de emergencia</span></label>
+        <input type="text" id="emergency" placeholder="Name — Phone">
+      </div>
+    </div>
+  </div>
 
   <!-- VEHICLES -->
   <div class="section" id="sec-vehicles">
@@ -779,15 +795,212 @@
     </div>
   </div>
 
-
-
-  <!-- NOTES & CLIENT RATING -->
-  <div class="section" id="sec-notes">
+  <!-- PIP / BI (case-level — not per vehicle) -->
+  <div class="section" id="sec-insurance">
     <div class="section-head" onclick="toggleSection(this)">
-      <div class="section-head-inner"><span class="section-head-title">Notes &amp; Rating / Notas y Evaluación</span><div style="display:flex;align-items:center;gap:7px;"><span class="sec-dot" id="sec-dot-notes"></span><span class="section-chevron">▾</span></div></div>
+      <div class="section-head-inner"><span class="section-head-title">PIP / BI / UM</span><div style="display:flex;align-items:center;gap:7px;"><span class="sec-dot" id="sec-dot-insurance"></span><span class="section-chevron">▾</span></div></div>
     </div>
     <div class="section-body">
-      <div class="grid-2">
+      <div class="grid-3">
+        <div class="field">
+          <label>PIP <span class="es">/ Aseguradora</span></label>
+          <input type="text" id="pip_ins" placeholder="Progressive, National General…">
+        </div>
+        <div class="field">
+          <label>PIP póliza <span class="es">/ Póliza</span></label>
+          <input type="text" id="pip_policy" placeholder="Policy # / Número de póliza">
+        </div>
+        <div class="field">
+          <label>PIP claim # <span class="es">/ Reclamo</span></label>
+          <input type="text" id="pip_claim" placeholder="Claim # / Número de reclamo">
+        </div>
+      </div>
+      <div class="grid-3 gap-top">
+        <div class="field">
+          <label>BI <span class="es">/ Aseguradora</span></label>
+          <input type="text" id="bi_ins" placeholder="BI carrier">
+        </div>
+        <div class="field">
+          <label>BI póliza <span class="es">/ Póliza</span></label>
+          <input type="text" id="bi_policy" placeholder="Policy # / Número de póliza">
+        </div>
+        <div class="field">
+          <label>BI claim # <span class="es">/ Reclamo</span></label>
+          <input type="text" id="bi_claim" placeholder="Claim # / Número de reclamo">
+        </div>
+      </div>
+      <div class="grid-3 gap-top extra-bi" id="bi2_block" hidden>
+        <div class="field">
+          <label>BI #2 <span class="es">/ Aseguradora</span></label>
+          <input type="text" id="bi2_ins" placeholder="BI #2 carrier">
+        </div>
+        <div class="field">
+          <label>BI #2 póliza <span class="es">/ Póliza</span></label>
+          <input type="text" id="bi2_policy" placeholder="Policy # / Número de póliza">
+        </div>
+        <div class="field">
+          <label>BI #2 claim # <span class="es">/ Reclamo</span></label>
+          <input type="text" id="bi2_claim" placeholder="Claim # / Número de reclamo">
+        </div>
+      </div>
+      <div class="grid-3 gap-top extra-bi" id="bi3_block" hidden>
+        <div class="field">
+          <label>BI #3 <span class="es">/ Aseguradora</span></label>
+          <input type="text" id="bi3_ins" placeholder="BI #3 carrier">
+        </div>
+        <div class="field">
+          <label>BI #3 póliza <span class="es">/ Póliza</span></label>
+          <input type="text" id="bi3_policy" placeholder="Policy # / Número de póliza">
+        </div>
+        <div class="field">
+          <label>BI #3 claim # <span class="es">/ Reclamo</span></label>
+          <input type="text" id="bi3_claim" placeholder="Claim # / Número de reclamo">
+        </div>
+      </div>
+      <div class="grid-3 gap-top extra-bi" id="bi4_block" hidden>
+        <div class="field">
+          <label>BI #4 <span class="es">/ Aseguradora</span></label>
+          <input type="text" id="bi4_ins" placeholder="BI #4 carrier">
+        </div>
+        <div class="field">
+          <label>BI #4 póliza <span class="es">/ Póliza</span></label>
+          <input type="text" id="bi4_policy" placeholder="Policy # / Número de póliza">
+        </div>
+        <div class="field">
+          <label>BI #4 claim # <span class="es">/ Reclamo</span></label>
+          <input type="text" id="bi4_claim" placeholder="Claim # / Número de reclamo">
+        </div>
+      </div>
+      <div class="grid-3 gap-top extra-bi" id="bi5_block" hidden>
+        <div class="field">
+          <label>BI #5 <span class="es">/ Aseguradora</span></label>
+          <input type="text" id="bi5_ins" placeholder="BI #5 carrier">
+        </div>
+        <div class="field">
+          <label>BI #5 póliza <span class="es">/ Póliza</span></label>
+          <input type="text" id="bi5_policy" placeholder="Policy # / Número de póliza">
+        </div>
+        <div class="field">
+          <label>BI #5 claim # <span class="es">/ Reclamo</span></label>
+          <input type="text" id="bi5_claim" placeholder="Claim # / Número de reclamo">
+        </div>
+      </div>
+      <div class="grid-3 gap-top extra-bi" id="bi6_block" hidden>
+        <div class="field">
+          <label>BI #6 <span class="es">/ Aseguradora</span></label>
+          <input type="text" id="bi6_ins" placeholder="BI #6 carrier">
+        </div>
+        <div class="field">
+          <label>BI #6 póliza <span class="es">/ Póliza</span></label>
+          <input type="text" id="bi6_policy" placeholder="Policy # / Número de póliza">
+        </div>
+        <div class="field">
+          <label>BI #6 claim # <span class="es">/ Reclamo</span></label>
+          <input type="text" id="bi6_claim" placeholder="Claim # / Número de reclamo">
+        </div>
+      </div>
+      <button type="button" class="add-vehicle-btn" id="add-bi-btn" onclick="addExtraBi()">+ Add another BI / Otro BI</button>
+      <div class="field gap-top">
+        <label>UM <span class="es">/ Motorista sin seguro</span></label>
+        <div class="toggle-group" id="um-tg" style="margin-bottom:6px;">
+          <div class="tog" onclick="tog(this,'um-tg')">Yes / Sí</div>
+          <div class="tog" onclick="tog(this,'um-tg')">No</div>
+          <div class="tog" onclick="tog(this,'um-tg')">Unknown / Desconocido</div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>UM póliza <span class="es">/ Póliza UM</span></label>
+            <input type="text" id="um_policy" placeholder="UM policy #">
+          </div>
+          <div class="field">
+            <label>UM claim # <span class="es">/ Reclamo UM</span></label>
+            <input type="text" id="um_claim" placeholder="UM claim #">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTES -->
+  <div class="section" id="sec-notes">
+    <div class="section-head" onclick="toggleSection(this)">
+      <div class="section-head-inner"><span class="section-head-title">Notes / Notas</span><div style="display:flex;align-items:center;gap:7px;"><span class="sec-dot" id="sec-dot-notes"></span><span class="section-chevron">▾</span></div></div>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>Notes <span class="es">/ Notas</span></label>
+        <textarea id="intake_notes" placeholder="Any other important details about this intake..." style="min-height:80px;"></textarea>
+      </div>
+      <div class="field gap-top">
+        <label>Quick demand</label>
+        <div class="toggle-group" id="quick_demand-tg">
+          <div class="tog" onclick="tog(this,'quick_demand-tg')">No quick demand</div>
+          <div class="tog" onclick="tog(this,'quick_demand-tg')">Posible quick demand</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXTRA -->
+  <div class="section collapsed" id="sec-extra">
+    <div class="section-head" onclick="toggleSection(this)">
+      <div class="section-head-inner"><span class="section-head-title">Extra / Extra</span><div style="display:flex;align-items:center;gap:7px;"><span class="sec-dot" id="sec-dot-extra"></span><span class="section-chevron">▾</span></div></div>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>Law Firm / Firma de abogados</label>
+        <input type="text" id="firm" placeholder="Enter law firm name / Nombre de la firma...">
+      </div>
+      <div class="field gap-top">
+        <label>Language / Idioma</label>
+        <div class="toggle-group" id="intake_lang-tg">
+          <div class="tog active" onclick="tog(this,'intake_lang-tg'); syncIntakeLanguageToMan(); renderManSheetPreview()">Español / Spanish</div>
+          <div class="tog" onclick="tog(this,'intake_lang-tg'); syncIntakeLanguageToMan(); renderManSheetPreview()">English / Inglés</div>
+          <div class="tog" onclick="tog(this,'intake_lang-tg'); renderManSheetPreview()">Other / Otro</div>
+        </div>
+      </div>
+      <div class="grid-2 gap-top">
+        <div class="field">
+          <label>Fault <span class="es">/ Responsabilidad</span></label>
+          <select id="fault">
+            <option value="">— Select —</option>
+            <option>Other party / Tercero responsable</option>
+            <option>Client / Cliente responsable</option>
+            <option>Shared / Compartida</option>
+            <option>Unknown / Desconocido</option>
+            <option>No fault / No culpable</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Client position <span class="es">/ Posición del cliente</span></label>
+          <select id="position">
+            <option value="">— Select —</option>
+            <option>Driver / Conductor</option>
+            <option>Passenger / Pasajero</option>
+            <option>Pedestrian / Peatón</option>
+          </select>
+        </div>
+      </div>
+      <div class="field gap-top">
+        <label>Client is vehicle <span class="es">/ El cliente es el vehículo</span></label>
+        <div class="toggle-group" id="client_vehicle-tg">
+          <div class="tog" onclick="tog(this,'client_vehicle-tg')">V1</div>
+          <div class="tog active" onclick="tog(this,'client_vehicle-tg')">V2</div>
+          <div class="tog" onclick="tog(this,'client_vehicle-tg')">V3</div>
+          <div class="tog" onclick="tog(this,'client_vehicle-tg')">V4</div>
+          <div class="tog" onclick="tog(this,'client_vehicle-tg')">V5</div>
+          <div class="tog" onclick="tog(this,'client_vehicle-tg')">V6</div>
+          <div class="tog" onclick="tog(this,'client_vehicle-tg')">N/A</div>
+        </div>
+      </div>
+      <div class="field gap-top">
+        <label>Currently treating? <span class="es">/ ¿En tratamiento?</span></label>
+        <div class="toggle-group" id="treating-tg">
+          <div class="tog" onclick="tog(this,'treating-tg')">Yes / Sí</div>
+          <div class="tog" onclick="tog(this,'treating-tg')">No</div>
+        </div>
+      </div>
+      <div class="grid-2 gap-top">
         <div class="field">
           <label>Client attitude / Actitud del cliente</label>
           <div class="toggle-group" id="client-rating-tg">
@@ -821,18 +1034,13 @@
           <label class="body-zone"><input type="checkbox" value="Witnesses present / Hay testigos"><span>Hay testigos</span></label>
         </div>
       </div>
-      <div class="field gap-top">
-        <label>Additional notes / Notas adicionales</label>
-        <textarea id="intake_notes" placeholder="Any other important details about this intake..." style="min-height:80px;"></textarea>
-      </div>
     </div>
   </div>
 
 
-
   <div class="btn-row">
     <button class="btn btn-primary" onclick="generatePDF()">Export PDF / Exportar PDF</button>
-    <button class="btn" onclick="clearForm()">Clear / Limpiar</button>
+    <button class="btn" onclick="startFreshIntake()">Clear / Limpiar</button>
     <span class="share-info">Open in any browser · No internet required to use</span>
   </div>
 
@@ -887,6 +1095,112 @@ function tog(el, groupId) {
   el.classList.add('active');
 }
 
+function activateToggle(gid, label) {
+  if (!gid || !label) return;
+  var g = document.getElementById(gid);
+  if (!g) return;
+  g.querySelectorAll('.tog').forEach(function(t) {
+    t.classList.toggle('active', t.textContent.trim() === label);
+  });
+}
+
+function parseLeadYesNo(raw) {
+  var s = String(raw || '').trim().toLowerCase().replace(/[.,;]+$/, '');
+  if (/^(s[ií]|yes|y)\b/.test(s)) return 'yes';
+  if (/^(no|n)\b/.test(s)) return 'no';
+  if (/pend/.test(s)) return 'pending';
+  return '';
+}
+
+function isLeadYesNoOnly(raw) {
+  var s = String(raw || '').trim().replace(/[.,;]+$/g, '').trim();
+  if (!s) return false;
+  return /^(s[ií]|yes|y|no|n|pendiente|pending)$/i.test(s);
+}
+
+function parseLeadFault(raw) {
+  var s = String(raw || '').trim().toLowerCase().replace(/[.,;]+$/, '');
+  if (/no\s*culp|not\s*at\s*fault|no\s*fault|innocent/.test(s)) return 'No fault / No culpable';
+  if (/^(no|n)$/.test(s)) return 'No fault / No culpable';
+  if (/tercer|other\s*part/.test(s)) return 'Other party / Tercero responsable';
+  if (/compart|shared/.test(s)) return 'Shared / Compartida';
+  if (/^(s[ií]|yes|y)$/.test(s)) return 'Client / Cliente responsable';
+  if (/^(culp|client|cliente|at\s*fault)/.test(s)) return 'Client / Cliente responsable';
+  return '';
+}
+
+function formatEarnings(period, amount) {
+  if (!period && !amount) return '';
+  if (period && amount) return period + ': ' + amount;
+  return period || amount;
+}
+
+function formatLostWork(yesNo, days) {
+  if (!yesNo) return days ? days + ' days' : '';
+  if (yesNo === 'No') return 'No';
+  return days ? ('Yes — ' + days + ' days') : 'Yes';
+}
+
+function intakeLanguageLabel() {
+  return getTog('intake_lang-tg') || getTog('man_lang-tg') || 'Español / Spanish';
+}
+
+function manLanguageFromIntake() {
+  var lang = getTog('intake_lang-tg');
+  if (lang === 'English / Inglés') return 'ENGLISH';
+  if (lang === 'Español / Spanish') return 'SPANISH';
+  return getTog('man_lang-tg') || 'SPANISH';
+}
+
+function syncIntakeLanguageToMan() {
+  var target = manLanguageFromIntake();
+  var man = document.getElementById('man_lang-tg');
+  if (!man || !target) return;
+  man.querySelectorAll('.tog').forEach(function(t) {
+    t.classList.toggle('active', t.textContent.trim() === target);
+  });
+}
+
+function syncManLanguageToIntake() {
+  var lang = getTog('man_lang-tg');
+  var intake = document.getElementById('intake_lang-tg');
+  if (!intake || !lang) return;
+  var target = lang === 'ENGLISH' ? 'English / Inglés' : 'Español / Spanish';
+  intake.querySelectorAll('.tog').forEach(function(t) {
+    t.classList.toggle('active', t.textContent.trim() === target);
+  });
+}
+
+function migrateVehicleFieldAliases(df) {
+  if (!df) return;
+  (vehicles || []).forEach(function(id) {
+    if (!df['v' + id + '_pip_ins'] && df['v' + id + '_ins']) df['v' + id + '_pip_ins'] = df['v' + id + '_ins'];
+    if (!df['v' + id + '_pip_claim'] && df['v' + id + '_claim']) df['v' + id + '_pip_claim'] = df['v' + id + '_claim'];
+    if (!df['v' + id + '_registration'] && df['v' + id + '_owner']) df['v' + id + '_registration'] = df['v' + id + '_owner'];
+  });
+  function firstFromVehicles(key) {
+    var ids = (vehicles || []).slice();
+    var clientV = (df['client_vehicle'] || '').replace(/^V/i, '');
+    var preferred = [];
+    if (clientV) preferred.push(parseInt(clientV, 10));
+    preferred.push(2, 1);
+    ids.forEach(function(id) { if (preferred.indexOf(id) < 0) preferred.push(id); });
+    for (var i = 0; i < preferred.length; i++) {
+      var val = df['v' + preferred[i] + '_' + key];
+      if (val) return val;
+    }
+    return '';
+  }
+  if (!df.pip_ins) df.pip_ins = firstFromVehicles('pip_ins') || firstFromVehicles('ins');
+  if (!df.pip_policy) df.pip_policy = firstFromVehicles('pip_policy');
+  if (!df.pip_claim) df.pip_claim = firstFromVehicles('pip_claim') || firstFromVehicles('claim');
+  if (!df.bi_ins) df.bi_ins = firstFromVehicles('bi_ins');
+  if (!df.bi_policy) df.bi_policy = firstFromVehicles('bi_policy');
+  if (!df.bi_claim) df.bi_claim = firstFromVehicles('bi_claim');
+  if (!df.um_policy) df.um_policy = firstFromVehicles('um_policy');
+  if (!df.um_claim) df.um_claim = firstFromVehicles('um_claim');
+}
+
 
 // Vehicle management — uses an array to track active vehicles so IDs stay accurate
 let vehicles = [];
@@ -895,14 +1209,26 @@ let vCounter = 0;
 // State map + required fields — must exist before addVehicle()/renderVehicles() → updateProgress()
 const STATE_MAP = {'Alabama':'AL','Alaska':'AK','Arizona':'AZ','Arkansas':'AR','California':'CA','Colorado':'CO','Connecticut':'CT','Delaware':'DE','Florida':'FL','Georgia':'GA','Hawaii':'HI','Idaho':'ID','Illinois':'IL','Indiana':'IN','Iowa':'IA','Kansas':'KS','Kentucky':'KY','Louisiana':'LA','Maine':'ME','Maryland':'MD','Massachusetts':'MA','Michigan':'MI','Minnesota':'MN','Mississippi':'MS','Missouri':'MO','Montana':'MT','Nebraska':'NE','Nevada':'NV','New Hampshire':'NH','New Jersey':'NJ','New Mexico':'NM','New York':'NY','North Carolina':'NC','North Dakota':'ND','Ohio':'OH','Oklahoma':'OK','Oregon':'OR','Pennsylvania':'PA','Rhode Island':'RI','South Carolina':'SC','South Dakota':'SD','Tennessee':'TN','Texas':'TX','Utah':'UT','Vermont':'VT','Virginia':'VA','Washington':'WA','West Virginia':'WV','Wisconsin':'WI','Wyoming':'WY','District of Columbia':'DC'};
 var REQUIRED_FIELDS = [
-  { field: 'f-source', input: 'source', sec: null },
+  { field: 'f-source', input: 'source', sec: 'sec-case' },
   { field: 'f-name',   input: 'name',   sec: 'sec-client' },
   { field: 'f-tel',    input: 'tel',    sec: 'sec-client' },
   { field: 'f-dol',    input: 'dol',    sec: 'sec-case' },
 ];
-var SECTION_ORDER = ['sec-client', 'sec-case', 'sec-companion', 'sec-medical', 'sec-vehicles', 'sec-notes'];
-var SEC_DOT_IDS = { 'sec-client': 'sec-dot-client', 'sec-case': 'sec-dot-case', 'sec-companion': 'sec-dot-companion', 'sec-medical': 'sec-dot-medical', 'sec-vehicles': 'sec-dot-vehicles', 'sec-notes': 'sec-dot-notes' };
+var SECTION_ORDER = ['sec-case', 'sec-client', 'sec-story', 'sec-medical', 'sec-companion', 'sec-work', 'sec-vehicles', 'sec-insurance', 'sec-notes', 'sec-extra'];
+var SEC_DOT_IDS = {
+  'sec-case': 'sec-dot-case',
+  'sec-client': 'sec-dot-client',
+  'sec-story': 'sec-dot-story',
+  'sec-medical': 'sec-dot-medical',
+  'sec-companion': 'sec-dot-companion',
+  'sec-work': 'sec-dot-work',
+  'sec-vehicles': 'sec-dot-vehicles',
+  'sec-insurance': 'sec-dot-insurance',
+  'sec-notes': 'sec-dot-notes',
+  'sec-extra': 'sec-dot-extra'
+};
 var REQ_CHIP_LABELS = { source: 'Source', name: 'Name', tel: 'Phone', dol: 'DOL' };
+var VEHICLE_FIELDS = ['year','make','model','color','plate','registration','insurance_under','belongs','location'];
 
 function addVehicle() {
   vCounter++;
@@ -921,15 +1247,20 @@ function renderVehicles() {
   // Preserve existing values before re-render
   const saved = {};
   vehicles.forEach(id => {
-    ['year','make','model','ins','plate','color','owner','location','claim','belongs'].forEach(f => {
+    VEHICLE_FIELDS.forEach(f => {
       const el = document.getElementById('v'+id+'_'+f);
       if (el) saved['v'+id+'_'+f] = el.value;
+    });
+    // legacy field ids from older drafts
+    ['ins','owner','claim'].forEach(function(legacy) {
+      var el = document.getElementById('v'+id+'_'+legacy);
+      if (el) saved['v'+id+'_'+legacy] = el.value;
     });
   });
 
   list.innerHTML = vehicles.map((id, idx) => {
     const num = idx + 1;
-    const lbl = num === 1 ? 'Client vehicle / Vehículo del cliente' : num === 2 ? 'Other party / Tercero' : 'Additional / Adicional';
+    const lbl = num === 1 ? 'Other party / Tercero' : num === 2 ? 'Client / Cliente' : 'Additional / Adicional';
     return `<div class="vehicle-item" id="vehicle-${id}">
       <div class="vehicle-item-head">
         <span class="vehicle-label">V${num} — ${lbl}</span>
@@ -939,14 +1270,42 @@ function renderVehicles() {
         <div class="field"><label>Year / Año</label><input type="text" id="v${id}_year" placeholder="2020" maxlength="4"></div>
         <div class="field"><label>Make / Marca</label><input type="text" id="v${id}_make" placeholder="Toyota"></div>
         <div class="field"><label>Model</label><input type="text" id="v${id}_model" placeholder="Camry"></div>
-        <div class="field vspan-2"><label>Insurance / Aseguradora</label><input type="text" id="v${id}_ins" placeholder="State Farm — Policy #..."></div>
+        <div class="field"><label>Color</label><input type="text" id="v${id}_color" placeholder="e.g. Green / Verde"></div>
         <div class="field"><label>Plate / Placa</label><input type="text" id="v${id}_plate" placeholder="ABC-1234"></div>
-        <div class="field"><label>Color</label><input type="text" id="v${id}_color" placeholder="e.g. Red / Rojo"></div>
-        <div class="field vspan-2"><label>Owner / Dueño del vehículo</label><input type="text" id="v${id}_owner" placeholder="Name — Phone"></div>
-        <div class="field vspan-2"><label>Claim # <span class="es">/ Número de reclamo</span></label><input type="text" id="v${id}_claim" placeholder="Claim number..."></div>
+        <div class="field vspan-2"><label>Registration under <span class="es">/ Registro a nombre de</span></label><input type="text" id="v${id}_registration" placeholder="Name on registration"></div>
+      </div>
+      <div class="field gap-top" id="v${id}-f-loc-block">
+        <label>Car location / Ubicación del vehículo <span id="v${id}-loc-badge" class="addr-verify-badge" hidden aria-live="polite"></span></label>
+        <div class="address-wrap">
+          <input type="text" id="v${id}_location" placeholder="Tow yard, address… / Grúa, dirección" autocomplete="off">
+          <div class="address-suggestions" id="v${id}_loc-suggest"></div>
+        </div>
+        <div class="addr-verify-row">
+          <button type="button" class="btn btn-icon" onclick="fixAddressWithGPSFor('v${id}loc')">📍 Verify location (GPS)</button>
+          <span class="addr-verify-status" id="v${id}-loc-verify-status">ArcGIS / Misma verificación</span>
+        </div>
+        <div class="addr-confirm-panel" id="v${id}-addr-confirm-panel" role="region">
+          <div class="addr-confirm-title">Confirm location / Confirmar ubicación</div>
+          <p class="addr-confirm-hint" id="v${id}-addr-confirm-hint"></p>
+          <div id="v${id}-addr-confirm-candidates"></div>
+          <div class="addr-confirm-actions">
+            <button type="button" class="btn btn-primary" onclick="acceptAddressVerification()">Accept / Aceptar</button>
+            <button type="button" class="btn" onclick="dismissAddressVerification()">Keep current / Mantener</button>
+          </div>
+        </div>
+      </div>
+      <div class="vehicle-grid" style="margin-top:10px;">
+        <div class="field vspan-2"><label>Insurance under <span class="es">/ Seguro a nombre de</span></label><input type="text" id="v${id}_insurance_under" placeholder="Name on insurance policy"></div>
         <div class="field vspan-2"><label>This vehicle belongs to <span class="es">/ Este vehículo es de</span></label><input type="text" id="v${id}_belongs" placeholder="e.g. Our client, Other party..."></div>
       </div>
       <div style="margin-top:10px;display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+        <div class="field" style="min-width:140px;">
+          <label>Drivable? <span class="es">/ ¿Manejable?</span></label>
+          <div class="toggle-group" id="v${id}_drivable-tg">
+            <div class="tog" onclick="tog(this,'v${id}_drivable-tg')">Yes / Sí</div>
+            <div class="tog" onclick="tog(this,'v${id}_drivable-tg')">No</div>
+          </div>
+        </div>
         <div class="field" style="min-width:160px;">
           <label>Airbags deployed? <span class="es">/ ¿Bolsas de aire?</span></label>
           <div class="toggle-group" id="v${id}_airbags-tg">
@@ -955,30 +1314,10 @@ function renderVehicles() {
           </div>
         </div>
         <div class="field" style="min-width:140px;">
-          <label>Towed away? / ¿Grúa?</label>
+          <label>Tow truck / Grúa</label>
           <div class="toggle-group" id="v${id}_towed-tg">
             <div class="tog" onclick="tog(this,'v${id}_towed-tg')">Yes / Sí</div>
             <div class="tog" onclick="tog(this,'v${id}_towed-tg')">No</div>
-          </div>
-        </div>
-        <div class="field gap-top" id="v${id}-f-loc-block" style="flex:1;min-width:100%;">
-          <label>Car location / Ubicación del vehículo <span id="v${id}-loc-badge" class="addr-verify-badge" hidden aria-live="polite"></span></label>
-          <div class="address-wrap">
-            <input type="text" id="v${id}_location" placeholder="Tow yard, address… / Grúa, dirección" autocomplete="off">
-            <div class="address-suggestions" id="v${id}_loc-suggest"></div>
-          </div>
-          <div class="addr-verify-row">
-            <button type="button" class="btn btn-icon" onclick="fixAddressWithGPSFor('v${id}loc')">📍 Verify location (GPS)</button>
-            <span class="addr-verify-status" id="v${id}-loc-verify-status">ArcGIS / Misma verificación</span>
-          </div>
-          <div class="addr-confirm-panel" id="v${id}-addr-confirm-panel" role="region">
-            <div class="addr-confirm-title">Confirm location / Confirmar ubicación</div>
-            <p class="addr-confirm-hint" id="v${id}-addr-confirm-hint"></p>
-            <div id="v${id}-addr-confirm-candidates"></div>
-            <div class="addr-confirm-actions">
-              <button type="button" class="btn btn-primary" onclick="acceptAddressVerification()">Accept / Aceptar</button>
-              <button type="button" class="btn" onclick="dismissAddressVerification()">Keep current / Mantener</button>
-            </div>
           </div>
         </div>
       </div>
@@ -989,6 +1328,14 @@ function renderVehicles() {
   Object.keys(saved).forEach(key => {
     const el = document.getElementById(key);
     if (el && saved[key]) el.value = saved[key];
+  });
+  vehicles.forEach(function(id) {
+    var pip = document.getElementById('v' + id + '_pip_ins');
+    if (pip && !pip.value && saved['v' + id + '_ins']) pip.value = saved['v' + id + '_ins'];
+    var pclaim = document.getElementById('v' + id + '_pip_claim');
+    if (pclaim && !pclaim.value && saved['v' + id + '_claim']) pclaim.value = saved['v' + id + '_claim'];
+    var reg = document.getElementById('v' + id + '_registration');
+    if (reg && !reg.value && saved['v' + id + '_owner']) reg.value = saved['v' + id + '_owner'];
   });
   // Setup location autocomplete for each vehicle
   vehicles.forEach(function(id) { setupArcGISAddressGroup(resolveAddrGroup('v' + id + 'loc')); });
@@ -1690,6 +2037,20 @@ function resetAddressVerifyUI() {
   if (st) st.textContent = 'Search & verify use same provider (ArcGIS) / Misma fuente';
 }
 
+var EXTRA_BI = [2, 3, 4, 5, 6];
+function syncExtraBi() {
+  EXTRA_BI.forEach(function(n) {
+    var has = ['ins','policy','claim'].some(function(f) { return v('bi'+n+'_'+f); });
+    document.getElementById('bi'+n+'_block').hidden = !has;
+  });
+  document.getElementById('add-bi-btn').hidden = EXTRA_BI.every(function(n) { return !document.getElementById('bi'+n+'_block').hidden; });
+}
+function addExtraBi() {
+  var next = EXTRA_BI.map(function(n) { return document.getElementById('bi'+n+'_block'); }).find(function(b) { return b.hidden; });
+  if (next) { next.hidden = false; next.querySelector('input').focus(); }
+  document.getElementById('add-bi-btn').hidden = EXTRA_BI.every(function(n) { return !document.getElementById('bi'+n+'_block').hidden; });
+}
+
 function clearForm() {
   document.querySelectorAll('input:not([type=checkbox]), textarea, select').forEach(el => el.value = '');
   document.querySelectorAll('input[type=checkbox]').forEach(cb => { cb.checked = false; cb.closest('.body-zone')?.classList.remove('selected'); });
@@ -1704,12 +2065,14 @@ function clearForm() {
   companions = []; cCounter = 0;
   renderCompanions();
   resetAddressVerifyUI();
+  syncExtraBi();
   refreshAllDobAges();
   updateFillDots();
   updateProgress();
 }
 
 function generatePDF() {
+  if (formHasIntakeData()) ensureDraftSaved();
   if (!validateForm()) return;
 
   const {jsPDF} = window.jspdf;
@@ -1772,71 +2135,34 @@ function generatePDF() {
     y += 13;
   }
 
-  row([['Case type / Tipo de caso', getTog('casetype-tg')]]);
+  row([['Case type / Tipo de caso', getTog('casetype-tg')],['Signed / Firma', formatDate(v('signed'))]]);
   sec('Case Info / Información del Caso');
-  row([['Source / Fuente',v('source')],['Date of Loss',formatDate(v('dol'))],['Time / Hora',formatTime(v('dol_time'))]]);
-  row([['Fault / Responsabilidad',v('fault')],['Client position',v('position')]]);
-  const policeVal = getTog('police-tg') + (v('police_report_num') ? ' — Report #: '+v('police_report_num') : '');
-  row([['Police / Policía', policeVal],['Rideshare',getTog('rideshare-tg')]]);
-  row([['State of accident / Estado',v('accident_state')]]);
-  if(document.getElementById('translate-sw')?.checked && v('description_translated')) {
-    fld('Description (English)', v('description_translated'));
-    fld('Original (Spanish)', v('description'));
-  } else {
-    fld('Description', v('description'));
-  }
+  row([['Source / Fuente',v('source')],['Source name',v('source_name')]]);
+  row([['Date of Loss',formatDate(v('dol'))],['Time / Hora',formatTime(v('dol_time'))],['State of accident / Estado',v('accident_state')]]);
 
   sec('Client Info / Información del Cliente');
   row([['Full name / Nombre',v('name')],['DOB / Nacimiento',formatDate(v('dob'))]]);
   row([['Phone / Teléfono',v('tel')],['Email / Correo',v('email')]]);
   fld('Address / Dirección', [v('address'),v('city'),v('state'),v('zip')].filter(Boolean).join(', '));
   const ssnVal = document.getElementById('ssn').disabled ? document.getElementById('ssn').value : v('ssn');
-  row([['Marital / Estado civil',v('marital')],['SSN last 4',ssnVal||v('ssn')],['Emergency contact',v('emergency')]]);
+  row([['Marital / Estado civil',v('marital')],['SSN last 4',ssnVal||v('ssn')],['Health ins.',v('health_ins')]]);
 
-  sec('Medical & Employment / Médico y Empleo');
-  row([['Hospital',v('hospital')],['Rescue / Rescate',getTog('rescue-tg')],['Treating / Tratamiento',getTog('treating-tg')]]);
+  sec('Description & Police / Descripción y Policía');
+  if(document.getElementById('translate-sw')?.checked && v('description_translated')) {
+    fld('Description (English)', v('description_translated'));
+    fld('Original (Spanish)', v('description'));
+  } else {
+    fld('Description', v('description'));
+  }
+  const policeVal = getTog('police-tg') + (v('police_report_num') ? ' — Report #: '+v('police_report_num') : '');
+  row([['Police report # / Número', policeVal]]);
+  row([['County / Condado', v('police_county')],['City / Ciudad', v('police_city')],['Department', v('police_dept')]]);
+
+  sec('Injuries / Lesiones');
   const inj = getChecked('body-zones');
   const injNotes = v('injury_notes');
   fld('Injuries / Lesiones', [inj, injNotes ? 'Notes: '+injNotes : ''].filter(Boolean).join('\n'));
-  row([['Health ins.',v('health_ins')],['Employer / Empleador',v('job')],['Wage / Salario',v('wage')]]);
-  fld('Prior claims / Reclamos previos', v('priors'));
-
-  // Vehicles — only print section if at least one vehicle has data
-  const vehicleData = vehicles.map((id, idx) => ({
-    num: idx+1, id,
-    year: v('v'+id+'_year'), make: v('v'+id+'_make'), model: v('v'+id+'_model'),
-    ins: v('v'+id+'_ins'), plate: v('v'+id+'_plate'),
-    color: v('v'+id+'_color'), owner: v('v'+id+'_owner'), location: v('v'+id+'_location'),
-    claim: v('v'+id+'_claim'), belongs: v('v'+id+'_belongs')
-  })).filter(vd => vd.year || vd.make || vd.model || vd.ins || vd.plate || vd.claim || vd.belongs);
-
-  if (vehicleData.length) {
-    sec('Vehicles / Vehículos');
-    const clientVeh = getTog('client_vehicle-tg');
-    vehicleData.forEach(vd => {
-      const vstr = [vd.year, vd.make, vd.model, vd.color].filter(Boolean).join(' · ');
-      const tag = 'V'+vd.num;
-      const lbl = tag + (clientVeh === tag ? ' — Client / Cliente' : '');
-      row([[lbl, vstr||'—'],['Insurance / Aseguradora', vd.ins||''],['Plate / Placa', vd.plate||'']]);
-      if(vd.owner || vd.belongs) row([['Owner / Dueño', vd.owner||''],['Belongs to / Es de', vd.belongs||'']]);
-      if(vd.claim) row([['Claim # / Reclamo', vd.claim]]);
-      const ab=getTog('v'+vd.id+'_airbags-tg');if(ab)row([['Airbags/Bolsas',ab]]);
-      const towed=getTog('v'+vd.id+'_towed-tg');
-      if(towed || vd.location) row([['Towed / Grúa', towed||''],['Car location / Ubicación', vd.location||'']]);
-    });
-  }
-
-  // Notes & rating
-  const rating = getTog('client-rating-tg');
-  const followup = getTog('followup-tg');
-  const qnotes = getChecked('quick-notes-zones');
-  const intakeNotes = v('intake_notes');
-  if(rating||followup||qnotes||intakeNotes) {
-    sec('Notes & Rating / Notas y Evaluación');
-    row([['Client attitude',rating],['Follow-up / Seguimiento',followup]]);
-    fld('Quick notes',qnotes);
-    fld('Additional notes',intakeNotes);
-  }
+  row([['Hospital',v('hospital')],['Rescue / Rescate',getTog('rescue-tg')],['Treating / Tratamiento',getTog('treating-tg')]]);
 
   if (companions.length > 0) {
     companions.forEach((cid, cidx) => {
@@ -1849,10 +2175,68 @@ function generatePDF() {
       const ci = getChecked('c'+cid+'_body-zones');
       const cn = v('c'+cid+'_injury_notes');
       fld('Injuries', [ci, cn ? 'Notes: '+cn : ''].filter(Boolean).join('\n'));
-      row([['Employer',v('c'+cid+'_job')],['Wage',v('c'+cid+'_wage')]]);
+      row([['Employer',v('c'+cid+'_job')],['Earnings', formatEarnings(getTog('c'+cid+'_wage_period-tg'), v('c'+cid+'_wage'))]]);
+      row([['Lost work days', formatLostWork(getTog('c'+cid+'_lost_work-tg'), v('c'+cid+'_lost_work_days'))]]);
       fld('Prior claims', v('c'+cid+'_priors'));
     });
   }
+
+  sec('Work / Trabajo');
+  row([['Rideshare',getTog('rideshare-tg')],['Employer / Empleador',v('job')],['Earnings / Ingresos', formatEarnings(getTog('wage_period-tg'), v('wage'))]]);
+  row([['Lost work days / Días perdidos', formatLostWork(getTog('lost_work-tg'), v('lost_work_days'))]]);
+  fld('Prior claims / Reclamos previos', v('priors'));
+  fld('Emergency contact', v('emergency'));
+
+  // Vehicles — only print section if at least one vehicle has data
+  const vehicleData = vehicles.map((id, idx) => ({
+    num: idx+1, id,
+    year: v('v'+id+'_year'), make: v('v'+id+'_make'), model: v('v'+id+'_model'),
+    plate: v('v'+id+'_plate'),
+    color: v('v'+id+'_color'), registration: v('v'+id+'_registration'),
+    insurance_under: v('v'+id+'_insurance_under'), location: v('v'+id+'_location'),
+    belongs: v('v'+id+'_belongs')
+  })).filter(vd => vd.year || vd.make || vd.model || vd.plate || vd.belongs || vd.registration || vd.insurance_under || vd.location);
+
+  if (vehicleData.length) {
+    sec('Vehicles / Vehículos');
+    const clientVeh = getTog('client_vehicle-tg');
+    vehicleData.forEach(vd => {
+      const vstr = [vd.year, vd.make, vd.model, vd.color].filter(Boolean).join(' · ');
+      const tag = 'V'+vd.num;
+      const lbl = tag + (clientVeh === tag ? ' — Client / Cliente' : '');
+      row([[lbl, vstr||'—'],['Plate / Placa', vd.plate||'']]);
+      if (vd.registration) row([['Registration under / Registro', vd.registration]]);
+      if (vd.location) row([['Car location / Ubicación', vd.location]]);
+      if (vd.insurance_under) row([['Insurance under / Seguro', vd.insurance_under]]);
+      if (vd.belongs) row([['Belongs to / Es de', vd.belongs]]);
+      const drv=getTog('v'+vd.id+'_drivable-tg'); if(drv) row([['Drivable / Manejable', drv]]);
+      const ab=getTog('v'+vd.id+'_airbags-tg');if(ab)row([['Airbags/Bolsas',ab]]);
+      const towed=getTog('v'+vd.id+'_towed-tg'); if(towed) row([['Tow truck / Grúa', towed]]);
+    });
+  }
+
+  if (v('pip_ins') || v('pip_policy') || v('pip_claim') || v('bi_ins') || v('bi_policy') || v('bi_claim') || EXTRA_BI.some(n => v('bi'+n+'_ins') || v('bi'+n+'_policy') || v('bi'+n+'_claim')) || v('um_policy') || v('um_claim') || getTog('um-tg')) {
+    sec('PIP / BI / UM');
+    row([['PIP / Aseguradora', v('pip_ins')],['PIP póliza', v('pip_policy')],['PIP claim #', v('pip_claim')]]);
+    row([['BI / Aseguradora', v('bi_ins')],['BI póliza', v('bi_policy')],['BI claim #', v('bi_claim')]]);
+    EXTRA_BI.forEach(n => { if (v('bi'+n+'_ins') || v('bi'+n+'_policy') || v('bi'+n+'_claim')) row([['BI #'+n+' / Aseguradora', v('bi'+n+'_ins')],['BI #'+n+' póliza', v('bi'+n+'_policy')],['BI #'+n+' claim #', v('bi'+n+'_claim')]]); });
+    row([['UM', getTog('um-tg')],['UM póliza', v('um_policy')],['UM claim #', v('um_claim')]]);
+  }
+
+  // Notes & rating
+  const rating = getTog('client-rating-tg');
+  const followup = getTog('followup-tg');
+  const qnotes = getChecked('quick-notes-zones');
+  const intakeNotes = v('intake_notes');
+  const qd = getTog('quick_demand-tg');
+  if(rating||followup||qnotes||intakeNotes||qd) {
+    sec('Notes / Notas');
+    fld('Additional notes',intakeNotes);
+    if (qd) row([['Quick demand', qd]]);
+    row([['Client attitude',rating],['Follow-up / Seguimiento',followup]]);
+    fld('Quick notes',qnotes);
+  }
+  row([['Language / Idioma', intakeLanguageLabel()],['Fault / Responsabilidad',v('fault')],['Client position',v('position')]]);
 
   const clientName = v('name') || 'intake';
   const dol = v('dol') || new Date().toISOString().slice(0,10);
@@ -1932,13 +2316,13 @@ function renderCompanions() {
   const saved = {}, savedToggles = {}, savedChecks = {};
   companions.forEach(id => {
     ['name','dob','tel','email','address','city','state','zip','marital','ssn',
-     'emergency','hospital','health_ins','job','wage','priors','injury_notes'].forEach(f => {
+     'emergency','hospital','health_ins','job','wage','lost_work_days','priors','injury_notes'].forEach(f => {
       const el = document.getElementById('c'+id+'_'+f);
       if (el) saved['c'+id+'_'+f] = el.value;
     });
     const zones = document.querySelectorAll('#c'+id+'_body-zones input[type=checkbox]');
     zones.forEach(cb => { savedChecks['c'+id+'_bz_'+cb.value] = cb.checked; });
-    ['rescue'].forEach(tg => {
+    ['rescue','lost_work','wage_period'].forEach(tg => {
       const a = document.querySelector('#c'+id+'_'+tg+'-tg .tog.active');
       savedToggles['c'+id+'_'+tg+'-tg'] = a ? a.textContent.trim() : '';
     });
@@ -2016,8 +2400,29 @@ function renderCompanions() {
         <textarea id="c${id}_injury_notes" placeholder="Additional notes..." style="min-height:48px; margin-top:8px;"></textarea>
       </div>
       <div class="grid-2 gap-top">
-        <div class="field"><label>Employer <span class="es">/ Empleador</span></label><input type="text" id="c${id}_job" placeholder="Company name"></div>
-        <div class="field"><label>Hourly wage <span class="es">/ Salario por hora</span></label><input type="text" id="c${id}_wage" placeholder="$0.00"></div>
+        <div class="field">
+          <label>Earnings <span class="es">/ Ingresos</span></label>
+          <div class="toggle-group" id="c${id}_wage_period-tg" style="margin-bottom:6px;">
+            <div class="tog" onclick="tog(this,'c${id}_wage_period-tg')">Hourly / Hora</div>
+            <div class="tog" onclick="tog(this,'c${id}_wage_period-tg')">Daily / Diario</div>
+            <div class="tog" onclick="tog(this,'c${id}_wage_period-tg')">Weekly / Semanal</div>
+            <div class="tog" onclick="tog(this,'c${id}_wage_period-tg')">Monthly / Mensual</div>
+          </div>
+          <input type="text" id="c${id}_wage" placeholder="Amount / Monto">
+        </div>
+        <div class="field">
+          <label>Employer <span class="es">/ Empleador</span></label><input type="text" id="c${id}_job" placeholder="Company name">
+        </div>
+      </div>
+      <div class="grid-2 gap-top">
+        <div class="field">
+          <label>Lost work days <span class="es">/ Días perdidos</span></label>
+          <div class="toggle-group" id="c${id}_lost_work-tg" style="margin-bottom:6px;">
+            <div class="tog" onclick="tog(this,'c${id}_lost_work-tg')">Yes / Sí</div>
+            <div class="tog" onclick="tog(this,'c${id}_lost_work-tg')">No</div>
+          </div>
+          <input type="text" id="c${id}_lost_work_days" placeholder="# of days" inputmode="numeric" oninput="this.value=this.value.replace(/\\D/g,'')">
+        </div>
       </div>
       <div class="field gap-top">
         <label>Prior accidents or claims <span class="es">/ Reclamos previos</span></label>
@@ -2112,7 +2517,7 @@ function collectFormData() {
   data.vehicles  = vehicles.slice();  data.vCounter  = vCounter;
   data.companions = companions.slice(); data.cCounter = cCounter;
   vehicles.forEach(id => {
-    ['year','make','model','ins','plate','color','owner','location','claim','belongs'].forEach(f => {
+    VEHICLE_FIELDS.forEach(f => {
       const el = document.getElementById('v'+id+'_'+f);
       if (el) data.fields['v'+id+'_'+f] = el.value;
     });
@@ -2128,6 +2533,7 @@ function applyFormData(data) {
   // This keeps OLD drafts (saved before newer fields like client_vehicle existed)
   // from inheriting a stale value left over from a previously loaded draft.
   const df = data.fields || {};
+  migrateVehicleFieldAliases(df);
   document.querySelectorAll('input:not([type=checkbox]):not([type=file]), textarea, select').forEach(el => {
     if (!el.id) return;
     el.value = (df[el.id] != null) ? df[el.id] : '';
@@ -2148,6 +2554,10 @@ function applyFormData(data) {
       cvg.querySelectorAll('.tog').forEach(t => t.classList.toggle('active', t.textContent.trim() === 'V2'));
     }
   } catch (e) {}
+  if (!data.toggles) data.toggles = {};
+  if (!data.toggles['um-tg']) {
+    data.toggles['um-tg'] = data.toggles['v2_um-tg'] || data.toggles['v1_um-tg'] || '';
+  }
   Object.keys(data.toggles || {}).forEach(gid => {
     const val = data.toggles[gid]; if (!val) return;
     document.querySelectorAll('#'+gid+' .tog').forEach(t => t.classList.toggle('active', t.textContent.trim() === val));
@@ -2167,6 +2577,7 @@ function applyFormData(data) {
     var cb = container.querySelector('input[type=checkbox][value="' + val.replace(/"/g, '\\"') + '"]');
     if (cb) { cb.checked = checked; cb.closest('.body-zone')?.classList.toggle('selected', checked); }
   });
+  syncExtraBi();
 }
 
 function saveDraft() {
@@ -2186,6 +2597,7 @@ function loadDraft(id) {
   updateFillDots();
   updateProgress();
   refreshAllDobAges();
+  if (typeof renderManSheetPreview === 'function') renderManSheetPreview();
 }
 
 function deleteDraft(id, e) {
@@ -2201,7 +2613,24 @@ function deleteDraft(id, e) {
   renderDraftList();
 }
 
-function newDraft() { currentDraftId = null; clearForm(); showDraftStatus('New intake started'); }
+function formHasIntakeData() {
+  return !!(v('name') || v('tel') || v('source') || v('dol') || v('email') || v('address'));
+}
+
+function ensureDraftSaved() {
+  if (!formHasIntakeData() && !currentDraftId) return;
+  if (!currentDraftId) currentDraftId = 'draft_' + Date.now();
+  saveDraft();
+}
+
+function startFreshIntake() {
+  if (formHasIntakeData()) ensureDraftSaved();
+  currentDraftId = null;
+  clearForm();
+  showDraftStatus('Previous draft saved · New intake / Guardado · Nuevo');
+}
+
+function newDraft() { startFreshIntake(); }
 
 function showDraftStatus(msg) {
   const el = document.getElementById('draft-status');
@@ -2262,27 +2691,42 @@ function importDraftsFile(input) {
   const reader = new FileReader();
   reader.onload = function() {
     try {
-      const incoming = JSON.parse(reader.result);
-      if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) throw new Error('bad shape');
-      const drafts = getDrafts();
-      let added = 0;
-      Object.keys(incoming).forEach(function(id) {
-        const d = incoming[id];
-        if (!d || !d.data) return;
-        drafts[id] = d;
-        added++;
-      });
-      if (!added) throw new Error('empty');
-      setDrafts(drafts);
-      renderDraftList();
-      showToast('Imported ' + added + ' draft(s) / Importados');
-      showDraftStatus('Imported ' + added + ' draft(s)');
+      mergeImportedDrafts(JSON.parse(reader.result));
     } catch (e) {
       showToast('Invalid draft file / Archivo inválido');
     }
     input.value = '';
   };
   reader.readAsText(file);
+}
+
+function mergeImportedDrafts(incoming, loadId) {
+  if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) throw new Error('bad shape');
+  const drafts = getDrafts();
+  let added = 0;
+  Object.keys(incoming).forEach(function(id) {
+    const d = incoming[id];
+    if (!d || !d.data) return;
+    drafts[id] = d;
+    added++;
+  });
+  if (!added) throw new Error('empty');
+  setDrafts(drafts);
+  renderDraftList();
+  showToast('Imported ' + added + ' draft(s) / Importados');
+  showDraftStatus('Imported ' + added + ' draft(s)');
+  if (loadId && drafts[loadId]) loadDraft(loadId);
+  else if (loadId !== 'none' && added === 1) {
+    var first = Object.keys(incoming).find(function(id) { return incoming[id] && incoming[id].data; });
+    if (first) loadDraft(first);
+  }
+  return added;
+}
+
+function importDraftFromPath(relativePath, loadId) {
+  return fetch(relativePath)
+    .then(function(r) { if (!r.ok) throw new Error('Could not load ' + relativePath); return r.json(); })
+    .then(function(incoming) { return mergeImportedDrafts(incoming, loadId); });
 }
 
 // Auto-save every 30s when a draft is active
@@ -2329,7 +2773,7 @@ setInterval(() => { if (currentDraftId) saveDraft(); }, 30000);
     b.textContent = '\u27f3 New version \u2014 tap to update / Nueva versi\u00f3n \u2014 actualizar';
     b.style.cssText = 'position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:450;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-size:13px;font-weight:600;font-family:inherit;box-shadow:0 8px 28px rgba(0,0,0,0.25);cursor:pointer;max-width:92vw;';
     b.onclick = function() {
-      try { if (typeof currentDraftId !== 'undefined' && currentDraftId) saveDraft(); } catch (e) {}
+      try { if (formHasIntakeData()) ensureDraftSaved(); } catch (e) {}
       location.replace(location.pathname + '?v=' + Date.now());
     };
     document.body.appendChild(b);
@@ -2343,24 +2787,31 @@ setInterval(() => { if (currentDraftId) saveDraft(); }, 30000);
 // If a draft is active, update it; otherwise keep one rolling "Autosaved" slot.
 window.addEventListener('beforeunload', function() {
   try {
-    if (currentDraftId) { saveDraft(); return; }
-    if (v('name') || v('tel') || v('source') || v('dol')) {
-      var drafts = getDrafts();
-      var clientName = (document.getElementById('name') && document.getElementById('name').value || '').trim();
-      drafts['draft_autosave'] = {
-        id: 'draft_autosave',
-        label: '\u27f3 Autosaved' + (clientName ? ' \u00b7 ' + clientName : ''),
-        ts: Date.now(),
-        data: collectFormData()
-      };
-      setDrafts(drafts);
-    }
+    if (formHasIntakeData()) ensureDraftSaved();
   } catch (err) {}
 });
 
 // Init on load
 migrateDraftStorage();
 renderDraftList();
+(function bootRestoreFromQuery() {
+  var params = new URLSearchParams(location.search);
+  var restore = params.get('restore');
+  if (!restore) return;
+  var bundled = {
+    all: ['drafts-backup/intake-drafts-all-sources-2026-09-25.json', 'none']
+  };
+  var path = restore;
+  var loadId = params.get('load') || '';
+  if (bundled[restore]) { path = bundled[restore][0]; if (!loadId) loadId = bundled[restore][1]; }
+  importDraftFromPath(path, loadId).then(function() {
+    params.delete('restore'); params.delete('load');
+    var qs = params.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  }).catch(function(e) {
+    showToast('Restore failed / Falló: ' + (e && e.message ? e.message : e));
+  });
+})();
 (function announceDrafts() {
   var n = Object.keys(getDrafts()).length;
   if (n) showToast(n + ' saved draft' + (n === 1 ? '' : 's') + ' in this browser / borradores');
@@ -2588,8 +3039,14 @@ function parseUsAddressChunk(chunk) {
   if (!chunk || !chunk.trim()) return null;
   var line = chunk.trim().replace(/\s+/g, ' ');
 
-  var m = line.match(/^(.+?),\s*([^,]+?),\s*([A-Za-z]{2})\s*(\d{5})(?:-\d{4})?/);
+  var m = line.match(/^(.+?),\s*([^,]+?),\s*([A-Za-z]{2})\s*,?\s*(\d{5})(?:-\d{4})?/);
   if (m) {
+    return { address: m[1].trim(), city: m[2].trim(), state: m[3].toUpperCase(), zip: m[4] };
+  }
+
+  // e.g. 250 Trails Circle, Nashville TN 37214 (city then ST ZIP, no comma after city)
+  m = line.match(/^(.+?),\s*([^,]+?)\s+([A-Za-z]{2})\s+(\d{5})(?:-\d{4})?$/);
+  if (m && m[2].trim().length > 1) {
     return { address: m[1].trim(), city: m[2].trim(), state: m[3].toUpperCase(), zip: m[4] };
   }
 
@@ -2602,7 +3059,7 @@ function parseUsAddressChunk(chunk) {
   }
 
   // e.g. 15938 Manfield Dr Houston, TX 77082 (street + city, then ST ZIP)
-  var tail = line.match(/,\s*([A-Z]{2})\s*(\d{5})(?:-\d{4})?$/i);
+  var tail = line.match(/,\s*([A-Z]{2})\s*,?\s*(\d{5})(?:-\d{4})?$/i);
   if (tail) {
     var before = line.slice(0, tail.index).trim();
     var cm = before.match(/^(.*)\s+([A-Za-z][A-Za-z\s.'-]+)$/);
@@ -2619,6 +3076,7 @@ function parseUsAddressChunk(chunk) {
     if (words.length >= 3) {
       var cityName = words[words.length - 1];
       var streetPart = words.slice(0, -1).join(' ');
+      streetPart = streetPart.replace(/[,\s]+$/, '');
       if (streetPart.length > 2 && cityName.length > 2) {
         return { address: streetPart, city: cityName, state: stZip[1].toUpperCase(), zip: stZip[2] };
       }
@@ -2667,33 +3125,55 @@ function dobFromAgeYears(age) {
 }
 
 function applyContactFieldsToPerson(person, line, clientAddr) {
-  var em = line.match(/(?:^|\n)\s*correo\s*:\s*([\w.+-]+@[\w.-]+\.\w{2,})/i);
+  var em = line.match(/(?:^|\n)\s*(?:correo|email|e-mail)\s*:\s*([\w.+-]+@[\w.-]+\.\w{2,})/i);
   if (em) person.email = em[1].toLowerCase();
-  var ph = line.match(/(?:^|\n)\s*(?:tlf|tel|tel[eé]fono|numero|n[uú]mero|phone)\s*:\s*([0-9()\s\-.]{10,})/i);
+  if (!person.email) {
+    var emInline = line.match(/(?:^|\s)(?:correo|email|e-mail)\s*:\s*([\w.+-]+@[\w.-]+\.\w{2,})/i);
+    if (emInline) person.email = emInline[1].toLowerCase();
+  }
+  var ph = line.match(/(?:^|\n|\s)(?:tlf|tel|tel[eé]fono|numero|n[uú]mero|phone|telefono)\s*:\s*([0-9()\s\-.+]{10,})/i);
   if (ph) person.tel = normalizeLeadPhone(ph[1]);
-  if (/misma\s+direcci[oó]n/i.test(line) && clientAddr) {
+  if ((/misma\s+direcci[oó]n/i.test(line) || /es\s+la\s+misma\b/i.test(line) || /same\s+address/i.test(line)) && clientAddr) {
     person.address = clientAddr.address || '';
     person.city = clientAddr.city || '';
     person.state = clientAddr.state || '';
     person.zip = clientAddr.zip || '';
     person.sameAddress = true;
   }
-  var dir = line.match(/(?:^|\n)\s*direcci[oó]n\s*:\s*(.+)$/i);
-  if (dir) {
-    var parsed = parseUsAddressChunk(dir[1].trim().replace(/\.\s*$/, ''));
-    if (parsed) {
-      person.address = parsed.address;
-      person.city = parsed.city;
-      person.state = parsed.state;
-      person.zip = parsed.zip;
+  var dir = line.match(/(?:^|\n|\s)direcci[oó]n\s*:\s*(.+)$/i);
+  if (dir && !person.sameAddress) {
+    var dirVal = dir[1].trim().replace(/\.\s*$/, '');
+    if (/^(?:es\s+la\s+misma|misma\s+direcci|same\s+as|igual\s+que)/i.test(dirVal) && clientAddr) {
+      person.address = clientAddr.address || '';
+      person.city = clientAddr.city || '';
+      person.state = clientAddr.state || '';
+      person.zip = clientAddr.zip || '';
+      person.sameAddress = true;
     } else {
-      person.address = dir[1].trim();
+      var parsed = parseUsAddressChunk(dirVal);
+      if (parsed) {
+        person.address = parsed.address;
+        person.city = parsed.city;
+        person.state = parsed.state;
+        person.zip = parsed.zip;
+      } else {
+        person.address = dirVal;
+      }
     }
   }
 }
 
+function companionNameFromLine(line) {
+  var namePart = String(line || '').split(/\s+(?:tlf|tel|tel[eé]fono|numero|n[uú]mero|phone|telefono|email|correo|e-mail)\s*:/i)[0].trim();
+  namePart = namePart.replace(/\.\s*$/, '').trim();
+  namePart = stripAgeFromName(namePart);
+  if (namePart.length < 3) return '';
+  if (/^(?:phone|email|correo|direcci[oó]n|numero|n[uú]mero)\b/i.test(namePart)) return '';
+  return normalizePersonName(namePart);
+}
+
 function isPassengerBlockStopLine(line) {
-  return /^(?:pasajer[oa]s?|passengers?|driver|conductor|source|fuente|doa|dol|notas?|cliente|cb|culpabilidad|pip|bi|polic[ií]a|hospital|trabaja|dolores)\s*:/i.test(line);
+  return /^(?:pasajer[oa]s?|passengers?|driver|conductor|source|fuente|doa|dol|notas?|cliente(?:\s+previo|\s+dif[ií]cil)?|cb|culpabilidad|pip|bi|polic[ií]a|hospital|trabaja|dolores)\s*:/i.test(line);
 }
 
 function parsePasajeraBlocks(text, clientAddr) {
@@ -2703,13 +3183,22 @@ function parsePasajeraBlocks(text, clientAddr) {
     var role = lines[i].match(/^(?:pasajer[oa]|passenger|acompañante)\s*:\s*(.*)$/i);
     if (!role) continue;
     var nameRaw = (role[1] || '').trim();
-    if (!nameRaw) continue;
     var comp = {};
-    var age = parseAgeFromNameLine(nameRaw);
-    comp.name = normalizePersonName(stripAgeFromName(nameRaw));
-    if (age !== null) comp.dob = dobFromAgeYears(age);
+    if (nameRaw) {
+      var age = parseAgeFromNameLine(nameRaw);
+      comp.name = normalizePersonName(stripAgeFromName(nameRaw));
+      if (age !== null) comp.dob = dobFromAgeYears(age);
+    }
     for (var j = i + 1; j < lines.length; j++) {
       if (isPassengerBlockStopLine(lines[j])) break;
+      if (!comp.name) {
+        var nm = companionNameFromLine(lines[j]);
+        if (nm) {
+          comp.name = nm;
+          var age2 = parseAgeFromNameLine(lines[j]);
+          if (age2 !== null) comp.dob = dobFromAgeYears(age2);
+        }
+      }
       applyContactFieldsToPerson(comp, lines[j], clientAddr);
     }
     if (comp.name) companions.push(comp);
@@ -2732,25 +3221,29 @@ function parsePasajeraBlocks(text, clientAddr) {
 
 function parseLeadCompanions(text, clientAddr) {
   var companions = parsePasajeraBlocks(text, clientAddr);
+  if (companions.length) {
+    attachCompanionInjuries(text, companions);
+    return companions;
+  }
   var sec = text.split(/pasajeros?\s*:/i)[1];
   if (!sec) {
     attachCompanionInjuries(text, companions);
     return companions;
   }
-  var stop = sec.search(/\n\s*(?:cliente\s+previo|cliente\s+dificil|cb\s*:|cb\s+de\b)/i);
+  var stop = sec.search(/\n\s*(?:cliente\s+previo|cliente\s+dif[ií]cil|cb\s*:|cb\s+de\b)/i);
   if (stop >= 0) sec = sec.slice(0, stop);
   var lines = sec.split(/\n+/).map(function(l) { return l.trim(); }).filter(Boolean);
   lines.forEach(function(line) {
     if (line.length < 4) return;
-    if (/^(?:pasajer[oa]|passenger)\s*:/i.test(line)) return;
+    if (/^(?:pasajer[oa]|passenger)\s*:\s*$/i.test(line)) return;
     var comp = {};
     applyContactFieldsToPerson(comp, line, clientAddr);
-    var namePart = line.split(/\s+(?:tlf|tel|tel[eé]fono|numero|n[uú]mero|email|correo)\s*:/i)[0].trim();
-    namePart = namePart.replace(/\.\s*$/, '').trim();
-    var age = parseAgeFromNameLine(namePart);
-    if (age !== null) comp.dob = dobFromAgeYears(age);
-    namePart = stripAgeFromName(namePart);
-    if (namePart.length >= 3) comp.name = normalizePersonName(namePart);
+    var nm = companionNameFromLine(line);
+    if (nm) {
+      var age = parseAgeFromNameLine(line);
+      if (age !== null) comp.dob = dobFromAgeYears(age);
+      comp.name = nm;
+    }
     if (comp.name) companions.push(comp);
   });
   attachCompanionInjuries(text, companions);
@@ -2803,16 +3296,18 @@ function applyLeadCompanions(list) {
     }
   });
   if (typeof refreshAllDobAges === 'function') refreshAllDobAges();
-  jumpToSection('sec-companion');
-  var first = document.getElementById('c' + companions[0] + '_name');
-  if (first) setTimeout(function() { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 400);
   return list.length;
 }
 
 function parseLeadDate(t) {
-  var dolLabel = t.match(/(?:date of (?:loss|accident|injury|incident)|dol|doa|d\.?\s*o\.?\s*a\.?|accident date|fecha del accidente|fecha de (?:la )?p[eé]rdida|fecha del siniestro)\s*[:#]?\s*(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/i);
+  var dolLabel = t.match(/(?:^|\n)\s*(?:date of (?:loss|accident|injury|incident)|d\.?o\.?l\.?|d\.?o\.?a\.?|\bdol\b|\bdoa\b|accident date|fecha del accidente|fecha de (?:la )?p[eé]rdida|fecha del siniestro)\s*[:#]?\s*(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/i);
   if (dolLabel) {
-    var y = dolLabel[3].length === 2 ? '20' + dolLabel[3] : dolLabel[3];
+    var yPart = dolLabel[3];
+    var y;
+    if (yPart.length === 2) {
+      var yy = parseInt(yPart, 10);
+      y = String(yy > 50 ? 1900 + yy : 2000 + yy);
+    } else y = yPart;
     return y + '-' + dolLabel[1].padStart(2, '0') + '-' + dolLabel[2].padStart(2, '0');
   }
   var months = { january:'01', jan:'01', february:'02', feb:'02', march:'03', mar:'03', april:'04', apr:'04', may:'05', june:'06', jun:'06', july:'07', jul:'07', august:'08', aug:'08', september:'09', sep:'09', sept:'09', october:'10', oct:'10', november:'11', nov:'11', december:'12', dec:'12' };
@@ -2827,6 +3322,23 @@ function parseLeadDate(t) {
     return usNear[3] + '-' + usNear[1].padStart(2, '0') + '-' + usNear[2].padStart(2, '0');
   }
   return '';
+}
+
+function splitLeadSource(raw) {
+  var s = String(raw || '').trim();
+  if (!s) return {};
+  var channel = /^(AV|Zen|ZEN|SMS|Web|Referral|Walk-in|ATL|Accident Vault)$/i;
+  var combo = /^(AV|Zen|ZEN|SMS|ATL)[\s\/&+-]+(AV|Zen|ZEN|SMS|ATL)$/i;
+  if (combo.test(s)) return { source: s.replace(/\s+/g, '') };
+  var slash = s.split(/\s*\/\s*/);
+  if (slash.length === 2) {
+    var a = slash[0].trim(), b = slash[1].trim();
+    if (channel.test(a) && channel.test(b)) return { source: a + '/' + b };
+    if (channel.test(a)) return { source: a, source_name: b };
+    return { source: s, source_name: b };
+  }
+  if (channel.test(s)) return { source: s };
+  return { source: s, source_name: s };
 }
 
 function parseLeadPaste(text) {
@@ -2844,10 +3356,16 @@ function parseLeadPaste(text) {
     }
   }
 
+  var srcNameL = t.match(/(?:^|\n)\s*(?:source name|nombre de (?:la )?fuente)\s*:\s*([^\n]+)/i);
+  if (srcNameL) {
+    out.source_name = srcNameL[1].trim();
+    out.filled.push('source name');
+  }
   var srcL = t.match(/(?:^|\n)\s*(?:source|fuente)\s*:\s*([^\n]+)/i);
   if (srcL) {
-    out.source = srcL[1].trim();
-    out.filled.push('source');
+    var split = splitLeadSource(srcL[1].trim());
+    if (split.source) { out.source = split.source; out.filled.push('source'); }
+    if (split.source_name && !out.source_name) { out.source_name = split.source_name; out.filled.push('source name'); }
   } else if (/\b(?:accident vault|from av|source[:\s]*av)\b/i.test(t) || /^av\b/im.test(t)) {
     out.source = 'AV'; out.filled.push('source');
   } else if (/\b(?:zen[ -]?desk|from zen|source[:\s]*zen)\b/i.test(t)) {
@@ -2862,7 +3380,7 @@ function parseLeadPaste(text) {
     out.name = normalizePersonName(stripAgeFromName(driverL[1].trim()));
     out.filled.push('name');
   } else if (nameL) {
-    out.name = normalizePersonName(nameL[1].trim());
+    out.name = normalizePersonName(stripAgeFromName(nameL[1].trim()));
     out.filled.push('name');
   } else {
     var nameParsed = parseLeadName(clientBlock);
@@ -2898,16 +3416,94 @@ function parseLeadPaste(text) {
   }
 
   var notaL = t.match(/(?:^|\n)\s*notas?\s*:\s*([^\n]+)/i);
-  if (notaL) out.notes = notaL[1].trim();
+  var notaText = notaL ? notaL[1].trim() : '';
 
   var doloresL = t.match(/(?:^|\n)\s*dolores\s*:\s*([^\n]+)/i);
-  if (doloresL) {
-    out.description = doloresL[1].trim();
+  var doloresText = doloresL ? doloresL[1].trim() : '';
+  if (doloresText && !isLeadYesNoOnly(doloresText)) {
+    out.injury_notes = doloresText;
     if (out.name) {
       var clientFirst = out.name.split(/\s+/)[0];
-      var clientPain = doloresL[1].match(new RegExp(clientFirst + '[^.]*(?:\\.|$)', 'i'));
-      if (clientPain) out.description = clientPain[0].replace(/\.\s*$/, '').trim();
+      var clientPain = doloresText.match(new RegExp(clientFirst + '[^.]*(?:\\.|$)', 'i'));
+      if (clientPain) out.injury_notes = clientPain[0].replace(/\.\s*$/, '').trim();
     }
+    out.filled.push('injuries');
+  }
+
+  if (notaText) {
+    out.description = notaText;
+    out.filled.push('description');
+  }
+
+  var faultL = t.match(/(?:^|\n)\s*(?:culpabilidad|fault|responsabilidad)\s*:\s*([^\n]+)/i);
+  if (faultL) {
+    var fv = parseLeadFault(faultL[1]);
+    if (fv) { out.fault = fv; out.filled.push('fault'); }
+  }
+
+  var polL = t.match(/(?:^|\n)\s*(?:polic[ií]a|police)\s*:\s*([^\n]+)/i);
+  if (polL) {
+    var pyn = parseLeadYesNo(polL[1]);
+    if (pyn === 'yes') out.police = 'Yes / Sí';
+    else if (pyn === 'no') out.police = 'No';
+    else if (pyn === 'pending') out.police = 'Pending / Pendiente';
+    var pr = polL[1].match(/(?:report|#|n[uú]mero)\s*[:#]?\s*([A-Za-z0-9\-]+)/i);
+    if (pr) out.police_report_num = pr[1];
+    if (out.police) out.filled.push('police');
+  }
+
+  var pipL = t.match(/(?:^|\n)\s*pip\s*:\s*([^\n]+)/i);
+  if (pipL && !isLeadYesNoOnly(pipL[1])) {
+    out.pip_ins = pipL[1].trim();
+    out.filled.push('PIP');
+  }
+
+  var biL = t.match(/(?:^|\n)\s*bi\s*:\s*([^\n]+)/i);
+  if (biL && !isLeadYesNoOnly(biL[1])) {
+    out.notes = (out.notes ? out.notes + '\n' : '') + 'BI: ' + biL[1].trim();
+  }
+
+  var hospL = t.match(/(?:^|\n)\s*hospital\s*:\s*([^\n]+)/i);
+  if (hospL) {
+    var hv = hospL[1].trim();
+    if (/ambulanc/i.test(hv)) out.rescue = 'Yes / Sí';
+    if (!isLeadYesNoOnly(hv)) {
+      out.hospital = hv.replace(/^(s[ií]|yes)\s*,?\s*/i, '').trim();
+      if (out.hospital) out.filled.push('hospital');
+    }
+  }
+
+  var uberL = t.match(/(?:^|\n)\s*(?:trabaja\s+en\s+)?(uber|lyft|doordash|rideshare)\s*:\s*([^\n]+)/i);
+  if (uberL) {
+    var uyn = parseLeadYesNo(uberL[2]);
+    var app = uberL[1].toLowerCase();
+    if (uyn === 'no') out.rideshare = 'None / Ninguno';
+    else if (uyn === 'yes' || !uyn) {
+      if (app === 'uber') out.rideshare = 'Uber';
+      else if (app === 'lyft') out.rideshare = 'Lyft';
+      else if (app === 'doordash') out.rideshare = 'DoorDash';
+      else out.rideshare = 'Other / Otro';
+    }
+    if (out.rideshare) out.filled.push('rideshare');
+  }
+
+  var comL = t.match(/(?:^|\n)\s*(?:modelo de carro|carro comercial)[^\n]*?:\s*([^\n]+)/i);
+  if (comL) {
+    if (/particular|personal|no\b/i.test(comL[1])) out.casetype = 'Personal Auto';
+    else if (/comercial|commercial|truck/i.test(comL[1])) out.casetype = 'Possible Commercial / Posible Comercial';
+    if (out.casetype) out.filled.push('case type');
+  }
+
+  var difL = t.match(/(?:^|\n)\s*cliente\s+dif[ií]cil\s*:\s*([^\n]+)/i);
+  if (difL) {
+    var dyn = parseLeadYesNo(difL[1]);
+    if (dyn === 'yes') { out.rating = '😤 Difficult / Difícil'; out.filled.push('rating'); }
+    else if (dyn === 'no') { out.rating = '😊 Easy / Fácil'; out.filled.push('rating'); }
+  }
+
+  if (/\bcb\s+de\s+inmediato\b/i.test(t)) {
+    out.followup = 'Yes / Sí';
+    out.filled.push('follow-up');
   }
 
   var nlHead = t.match(/New Lead\s*[-–—]\s*([^\n\r]+)/i);
@@ -3001,26 +3597,24 @@ function parseLeadPaste(text) {
     state: out.state,
     zip: out.zip
   });
-  if (out.companions.length) out.filled.push('companions (' + out.companions.length + ')');
+  if (out.companions.length) {
+    out.filled.push('companions (' + out.companions.length + ')');
+    out.position = 'Driver / Conductor';
+    out.filled.push('position');
+  } else if (driverL) {
+    out.position = 'Driver / Conductor';
+    out.filled.push('position');
+  }
 
   return out;
 }
 
 function jumpAfterLeadPaste(p) {
-  if (p.companions && p.companions.length) {
-    jumpToSection('sec-companion');
-    var el = document.getElementById('c1_name') || document.querySelector('[id^="c"][id$="_name"]');
-    if (el) setTimeout(function() { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }); }, 400);
-    return;
-  }
-  var targetSec = 'sec-client';
-  var focusId = 'name';
-  if (p.dol) targetSec = 'sec-case';
-  if (!p.name && p.tel) focusId = 'tel';
-  else if (!p.name && !p.tel && p.address) focusId = 'address';
+  var targetSec = 'sec-case';
+  var focusId = p.name ? 'name' : (p.tel ? 'tel' : (p.source ? 'source' : 'dol'));
+  if (!p.name && !p.tel && p.address) focusId = 'address';
   jumpToSection(targetSec);
-  if (p.dol) jumpToSection('sec-case');
-  var el = document.getElementById(focusId);
+  var el = document.getElementById(focusId) || document.getElementById('name');
   if (el) {
     setTimeout(function() {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -3045,6 +3639,10 @@ function applyLeadPaste() {
       t.classList.toggle('active', (t.getAttribute('data-src') || t.textContent.trim()) === p.source);
     });
   }
+  if (p.source_name) {
+    var sn = document.getElementById('source_name');
+    if (sn) sn.value = p.source_name;
+  }
   if (p.name) document.getElementById('name').value = normalizePersonName(p.name);
   if (p.tel) document.getElementById('tel').value = p.tel;
   if (p.email) document.getElementById('email').value = p.email;
@@ -3062,15 +3660,47 @@ function applyLeadPaste() {
     var descEl = document.getElementById('description');
     if (descEl) descEl.value = p.description;
   }
+  if (p.injury_notes) {
+    var injEl = document.getElementById('injury_notes');
+    if (injEl) injEl.value = p.injury_notes;
+  }
+  if (p.fault) {
+    var faultEl = document.getElementById('fault');
+    if (faultEl) faultEl.value = p.fault;
+  }
+  if (p.position) {
+    var posEl = document.getElementById('position');
+    if (posEl) posEl.value = p.position;
+  }
+  if (p.police) activateToggle('police-tg', p.police);
+  if (p.police_report_num) {
+    var prEl = document.getElementById('police_report_num');
+    if (prEl) prEl.value = p.police_report_num;
+  }
+  if (p.pip_ins) {
+    var pipEl = document.getElementById('pip_ins');
+    if (pipEl) pipEl.value = p.pip_ins;
+  }
+  if (p.hospital) {
+    var hospEl = document.getElementById('hospital');
+    if (hospEl) hospEl.value = p.hospital;
+  }
+  if (p.rescue) activateToggle('rescue-tg', p.rescue);
+  if (p.rideshare) activateToggle('rideshare-tg', p.rideshare);
+  if (p.casetype) activateToggle('casetype-tg', p.casetype);
+  if (p.rating) activateToggle('client-rating-tg', p.rating);
+  if (p.followup) activateToggle('followup-tg', p.followup);
   if (p.tel) fmtPhone(document.getElementById('tel'));
   if (p.companions && p.companions.length) applyLeadCompanions(p.companions);
   onFormSync();
+  ensureDraftSaved();
 
   var addrQuery = [p.address, p.city, p.state, p.zip].filter(Boolean).join(', ');
   if (!addrQuery && p.address) addrQuery = p.address;
 
   function finishApply(geoNote) {
     onFormSync();
+    ensureDraftSaved();
     var msg = 'Applied: ' + p.filled.join(', ');
     if (geoNote) msg += ' · ' + geoNote;
     var still = [];
@@ -3137,8 +3767,12 @@ function buildSummaryText() {
   lines.push('');
   if (v('firm')) lines.push('Law firm / Firma: ' + v('firm'));
   lines.push('Source / Fuente: ' + (v('source') || '(missing / falta)'));
+  if (v('source_name')) lines.push('Source name: ' + v('source_name'));
+  if (v('signed')) lines.push('Signed / Firma: ' + formatDate(v('signed')));
   var ct = getTog('casetype-tg');
   if (ct) lines.push('Case type / Tipo: ' + ct);
+  var lang = intakeLanguageLabel();
+  if (lang) lines.push('Language / Idioma: ' + lang);
   lines.push('--- Client / Cliente ---');
   lines.push('Name: ' + (v('name') || '(missing)') + ' | DOB: ' + formatDate(v('dob')));
   lines.push('Phone: ' + (v('tel') || '(missing)') + ' | Email: ' + v('email'));
@@ -3148,10 +3782,12 @@ function buildSummaryText() {
     var verified = badge && !badge.hidden && badge.classList.contains('verified');
     lines.push('Address: ' + addr + (verified ? ' [GPS verified]' : ''));
   }
+  if (v('marital') || v('ssn') || v('health_ins')) lines.push('Marital: ' + v('marital') + ' | SSN last 4: ' + v('ssn') + ' | Health ins: ' + v('health_ins'));
   lines.push('--- Case / Caso ---');
   lines.push('DOL: ' + formatDate(v('dol')) + ' @ ' + formatTime(v('dol_time')));
   lines.push('Accident state: ' + v('accident_state') + ' | Fault: ' + v('fault') + ' | Position: ' + v('position') + (getTog('client_vehicle-tg') ? ' | Client is: ' + getTog('client_vehicle-tg') : ''));
-  lines.push('Police: ' + getTog('police-tg') + (v('police_report_num') ? ' #' + v('police_report_num') : '') + ' | Rideshare: ' + getTog('rideshare-tg'));
+  lines.push('Police: ' + getTog('police-tg') + (v('police_report_num') ? ' #' + v('police_report_num') : '') + (v('police_dept') ? ' | Dept: ' + v('police_dept') : '') + (v('police_county') || v('police_city') ? ' | ' + [v('police_county'), v('police_city')].filter(Boolean).join(', ') : ''));
+  lines.push('Rideshare: ' + getTog('rideshare-tg'));
   if (v('description')) {
     lines.push('Description (original): ' + v('description'));
     if (document.getElementById('translate-sw') && document.getElementById('translate-sw').checked && v('description_translated')) {
@@ -3163,17 +3799,31 @@ function buildSummaryText() {
   var inj = getChecked('body-zones');
   if (inj) lines.push('Injuries: ' + inj);
   if (v('injury_notes')) lines.push('Injury notes: ' + v('injury_notes'));
-  lines.push('Insurance: ' + v('health_ins') + ' | Employer: ' + v('job') + ' | Wage: ' + v('wage'));
+  lines.push('Insurance: ' + v('health_ins') + ' | Employer: ' + v('job') + ' | Earnings: ' + formatEarnings(getTog('wage_period-tg'), v('wage')));
+  var lwd = formatLostWork(getTog('lost_work-tg'), v('lost_work_days'));
+  if (lwd) lines.push('Lost work days: ' + lwd);
   if (v('priors')) lines.push('Priors: ' + v('priors'));
   lines.push('--- Vehicles ---');
   vehicles.forEach(function(id, idx) {
     var bits = [v('v' + id + '_year'), v('v' + id + '_make'), v('v' + id + '_model'), v('v' + id + '_plate')].filter(Boolean).join(' ');
     if (bits) {
-      var vline = 'V' + (idx + 1) + ': ' + bits + ' | Ins: ' + v('v' + id + '_ins') + ' | Loc: ' + v('v' + id + '_location');
-      if (v('v' + id + '_claim')) vline += ' | Claim: ' + v('v' + id + '_claim');
+      var vline = 'V' + (idx + 1) + ': ' + bits;
+      if (v('v' + id + '_registration')) vline += ' | Reg: ' + v('v' + id + '_registration');
+      if (v('v' + id + '_insurance_under')) vline += ' | Insured: ' + v('v' + id + '_insurance_under');
+      if (v('v' + id + '_location')) vline += ' | Loc: ' + v('v' + id + '_location');
+      var drv = getTog('v' + id + '_drivable-tg');
+      if (drv) vline += ' | Drivable: ' + drv;
       lines.push(vline);
     }
   });
+  if (v('pip_policy') || v('pip_claim') || v('pip_ins') || v('bi_policy') || v('bi_claim') || v('bi_ins') || v('um_policy') || v('um_claim') || getTog('um-tg')) {
+    lines.push('--- PIP / BI / UM ---');
+    lines.push('PIP póliza: ' + v('pip_policy') + ' | PIP claim: ' + v('pip_claim') + (v('pip_ins') ? ' | ' + v('pip_ins') : ''));
+    lines.push('BI póliza: ' + v('bi_policy') + ' | BI claim: ' + v('bi_claim') + (v('bi_ins') ? ' | ' + v('bi_ins') : ''));
+    EXTRA_BI.forEach(function(n) { if (v('bi'+n+'_ins') || v('bi'+n+'_policy') || v('bi'+n+'_claim')) lines.push('BI #'+n+' póliza: ' + v('bi'+n+'_policy') + ' | BI #'+n+' claim: ' + v('bi'+n+'_claim') + (v('bi'+n+'_ins') ? ' | ' + v('bi'+n+'_ins') : '')); });
+    var um = getTog('um-tg');
+    if (um || v('um_policy') || v('um_claim')) lines.push('UM: ' + um + (v('um_policy') ? ' | póliza ' + v('um_policy') : '') + (v('um_claim') ? ' | claim ' + v('um_claim') : ''));
+  }
   if (companions.length) {
     lines.push('--- Companions / Acompañantes ---');
     companions.forEach(function(cid, cidx) {
@@ -3187,9 +3837,15 @@ function buildSummaryText() {
       var cInj = getChecked('c' + cid + '_body-zones');
       if (cInj) lines.push('   Injuries: ' + cInj);
       if (v('c' + cid + '_injury_notes')) lines.push('   Injury notes: ' + v('c' + cid + '_injury_notes'));
+      var cEarn = formatEarnings(getTog('c' + cid + '_wage_period-tg'), v('c' + cid + '_wage'));
+      if (cEarn) lines.push('   Earnings: ' + cEarn);
+      var cLwd = formatLostWork(getTog('c' + cid + '_lost_work-tg'), v('c' + cid + '_lost_work_days'));
+      if (cLwd) lines.push('   Lost work days: ' + cLwd);
     });
   }
   lines.push('--- Notes ---');
+  var qd = getTog('quick_demand-tg');
+  if (qd) lines.push('Quick demand: ' + qd);
   lines.push('Attitude: ' + getTog('client-rating-tg') + ' | Follow-up: ' + getTog('followup-tg'));
   var qn = getChecked('quick-notes-zones');
   if (qn) lines.push('Quick tags: ' + qn);
@@ -3237,7 +3893,7 @@ function buildManSheetRow(fullName, mCol) {
   var clinicEl = document.getElementById('man_clinic');
   var clinicRaw = clinicEl && clinicEl.value.trim();
   var clinic = clinicRaw ? manUpper(clinicRaw) : '';
-  var lang = getTog('man_lang-tg') || 'SPANISH';
+  var lang = manLanguageFromIntake();
   return {
     A: { val: '', note: true, label: 'seq # in state cluster / # en grupo estado' },
     B: { val: manTodayMMDDYYYY(), auto: true, label: 'signup date' },
@@ -3266,15 +3922,28 @@ function buildManSheetBundle() {
     },
     companions: []
   };
-  companions.forEach(function(cid, idx) {
+  manSheetCompanionIds().forEach(function(cid, idx) {
+    var cName = v('c' + cid + '_name');
+    if (!cName || !String(cName).trim()) return;
     bundle.companions.push({
       role: 'companion',
       label: 'Companion ' + (idx + 1) + ' / Acompañante ' + (idx + 1) + ' — light blue under driver / azul claro bajo conductor',
-      data: buildManSheetRow(v('c' + cid + '_name'), 'V3'),
+      data: buildManSheetRow(cName, 'V3'),
       cid: cid
     });
   });
   return bundle;
+}
+
+function manSheetCompanionIds() {
+  if (companions && companions.length) return companions.slice();
+  var ids = [];
+  document.querySelectorAll('input[id^="c"][id$="_name"], textarea[id^="c"][id$="_name"]').forEach(function(el) {
+    var m = el.id.match(/^c(\d+)_name$/);
+    if (m && el.value && String(el.value).trim()) ids.push(parseInt(m[1], 10));
+  });
+  ids.sort(function(a, b) { return a - b; });
+  return ids;
 }
 
 function buildManSheetData() {
@@ -3450,9 +4119,13 @@ function emailIntakeSummary() {
 function openShortcuts() { document.getElementById('shortcut-modal').classList.add('show'); }
 function closeShortcuts() { document.getElementById('shortcut-modal').classList.remove('show'); }
 
-// Debounced auto-save (2s after typing)
+// Debounced auto-save (2s after typing) — also starts a draft on first real field
 var _saveDebounce;
-document.addEventListener('input', function() {
+var DRAFT_SKIP_IDS = { 'lead-paste-text': 1, 'injury-filter': 1, 'draft-filter': 1, 'man_clinic': 1, 'man-sheet-sentence': 1 };
+document.addEventListener('input', function(e) {
+  var t = e && e.target;
+  if (t && DRAFT_SKIP_IDS[t.id]) return;
+  if (!currentDraftId && formHasIntakeData()) ensureDraftSaved();
   if (!currentDraftId) return;
   clearTimeout(_saveDebounce);
   _saveDebounce = setTimeout(function() { saveDraft(); }, 2000);
@@ -3487,12 +4160,16 @@ document.addEventListener('keydown', function(e) {
 // Section fill indicators — green dot when section has any data
 function updateFillDots() {
   [
-    ['sec-dot-client',   'sec-client'],
     ['sec-dot-case',     'sec-case'],
-    ['sec-dot-companion','sec-companion'],
+    ['sec-dot-client',   'sec-client'],
+    ['sec-dot-story',    'sec-story'],
     ['sec-dot-medical',  'sec-medical'],
+    ['sec-dot-companion','sec-companion'],
+    ['sec-dot-work',     'sec-work'],
     ['sec-dot-vehicles', 'sec-vehicles'],
+    ['sec-dot-insurance','sec-insurance'],
     ['sec-dot-notes',    'sec-notes'],
+    ['sec-dot-extra',    'sec-extra'],
   ].forEach(([dotId, secId]) => {
     const sec = document.getElementById(secId);
     const dot = document.getElementById(dotId);
@@ -3610,14 +4287,12 @@ document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape') closeShortcuts();
 });
 
-// Auto-start draft on very first input (so auto-save interval kicks in immediately)
-document.addEventListener('input', function _autoStart() {
-  if (!currentDraftId) {
-    currentDraftId = 'draft_' + Date.now();
-    renderDraftList();
-    showDraftStatus('Auto-saving...');
-  }
-  document.removeEventListener('input', _autoStart);
+// Auto-start + save on first real field input
+document.addEventListener('input', function _autoStart(e) {
+  var t = e && e.target;
+  if (t && DRAFT_SKIP_IDS[t.id]) return;
+  if (formHasIntakeData()) ensureDraftSaved();
+  if (currentDraftId) document.removeEventListener('input', _autoStart);
 });
 
 </script>
