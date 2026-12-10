@@ -339,7 +339,7 @@
     <div>
       <div class="header-title">Auto Accident Intake Form</div>
       <div class="header-sub">Personal Injury · Accidente de Auto</div>
-      <span class="form-version" id="form-version" data-build="2026-09-20.1">Intake v2.9.1 · Dec 2026 · Apt / Unit</span>
+      <span class="form-version" id="form-version" data-build="2026-09-20.1">Intake v2.9.2 · Dec 2026 · Apt auto-split</span>
     </div>
     <div class="header-date">
       <div id="hdate"></div>
@@ -1362,13 +1362,32 @@ function escapeHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 }
 
+// Pull "Apt 4B" / "Unit 12" / "#5" / "Suite 200" off a street line.
+// Clear unit words (apt, unit, suite, #) can sit mid-line ("Apt 4B Miami"); ambiguous ones (fl, lot, rm…) only at the end.
+var UNIT_RE = /\s*,?\s*(\b(?:apartamento|apartment|apto|apt|unit|suite|ste)\b\.?\s*#?\s*(?:[a-z0-9-]*\d[a-z0-9-]*|[a-z])|#\s*(?:[a-z0-9-]*\d[a-z0-9-]*|[a-z]))\s*(?=[\s,]|$)|\s*,?\s*(\b(?:building|bldg|floor|fl|room|rm|lot|space|spc|trlr)\b\.?\s*#?\s*(?:[a-z0-9-]*\d[a-z0-9-]*|[a-z]))\s*(?=,|$)/i;
+function splitUnit(line) {
+  line = String(line || '');
+  var m = line.match(UNIT_RE);
+  if (!m) return { street: line.trim(), unit: '' };
+  return { street: (line.slice(0, m.index) + ' ' + line.slice(m.index + m[0].length)).replace(/\s+/g, ' ').replace(/\s*,\s*,/g, ',').replace(/\s+,/g, ',').replace(/^[\s,]+|[\s,]+$/g, ''), unit: (m[1] || m[2]).trim() };
+}
+function moveUnitToField(g) {
+  if (!g || !g.unit) return;
+  var s = document.getElementById(g.street), u = document.getElementById(g.unit);
+  if (!s || !u) return;
+  var sp = splitUnit(s.value);
+  if (!sp.unit) return;
+  s.value = sp.street;
+  if (!u.value.trim()) u.value = sp.unit;
+}
+
 function formatAddressLine(parts) {
   return [parts.address, parts.city, parts.state, parts.zip].filter(Boolean).join(', ');
 }
 
 function resolveAddrGroup(key) {
   if (key === 'client') {
-    return { key: 'client', mode: 'full', street: 'address', city: 'city', state: 'state', zip: 'zip', suggest: 'addr-suggest', panel: 'addr-confirm-panel', hint: 'addr-confirm-hint', list: 'addr-confirm-candidates', status: 'addr-verify-status', badge: 'addr-verify-badge', block: 'f-address-block', alsoAccident: true };
+    return { key: 'client', mode: 'full', street: 'address', city: 'city', state: 'state', zip: 'zip', suggest: 'addr-suggest', panel: 'addr-confirm-panel', hint: 'addr-confirm-hint', list: 'addr-confirm-candidates', status: 'addr-verify-status', badge: 'addr-verify-badge', block: 'f-address-block', alsoAccident: true, unit: 'address2' };
   }
   var cm = String(key).match(/^c(\d+)$/);
   if (cm) {
@@ -1491,7 +1510,9 @@ function applyGeocodedToGroup(g, parts, alsoAccidentState) {
     var el = document.getElementById(g.street);
     if (el) el.value = formatAddressLine(parts);
   } else {
+    moveUnitToField(g);
     if (parts.address) { var s = document.getElementById(g.street); if (s) s.value = parts.address; }
+    moveUnitToField(g);
     if (parts.city && g.city) { var c = document.getElementById(g.city); if (c) c.value = parts.city; }
     if (parts.state && g.state) { var st = document.getElementById(g.state); if (st) st.value = parts.state; }
     if (parts.zip && g.zip) { var z = document.getElementById(g.zip); if (z) z.value = parts.zip; }
@@ -1507,7 +1528,7 @@ function applyGeocodedToGroup(g, parts, alsoAccidentState) {
 function buildAddressQueryForGroup(g) {
   if (!g) return '';
   if (g.mode === 'single') return v(g.street);
-  var parts = [v(g.street), g.city ? v(g.city) : '', g.state ? v(g.state) : '', g.zip ? v(g.zip) : ''].filter(Boolean);
+  var parts = [splitUnit(v(g.street)).street, g.city ? v(g.city) : '', g.state ? v(g.state) : '', g.zip ? v(g.zip) : ''].filter(Boolean);
   if (parts.length) return parts.join(', ');
   return v(g.street);
 }
@@ -1617,7 +1638,7 @@ function fixAddressWithGPS() { fixAddressWithGPSFor('client'); }
 
 function maybeAutoVerifyForGroup(g) {
   if (!g || g.mode === 'single') return;
-  if (v(g.street).length < 5) return;
+  if (splitUnit(v(g.street)).street.length < 5) return;
   if (g.city && v(g.city) && g.state && v(g.state) && g.zip && v(g.zip)) return;
   var panel = document.getElementById(g.panel);
   if (panel && panel.classList.contains('show')) return;
@@ -1637,7 +1658,7 @@ function setupArcGISAddressGroup(g) {
   var timer;
   input.addEventListener('input', function() {
     markAddressStale(g.key);
-    var val = this.value.trim();
+    var val = g.unit ? splitUnit(this.value).street : this.value.trim();
     clearTimeout(timer);
     if (val.length < 3) { box.classList.remove('show'); return; }
     box.innerHTML = '<div class="addr-loading">Searching ArcGIS… / Buscando…</div>';
@@ -3650,7 +3671,7 @@ function applyLeadPaste() {
   if (p.name) document.getElementById('name').value = normalizePersonName(p.name);
   if (p.tel) document.getElementById('tel').value = p.tel;
   if (p.email) document.getElementById('email').value = p.email;
-  if (p.address) document.getElementById('address').value = p.address;
+  if (p.address) { document.getElementById('address').value = p.address; moveUnitToField(resolveAddrGroup('client')); }
   if (p.city) document.getElementById('city').value = p.city;
   if (p.state) document.getElementById('state').value = p.state;
   if (p.zip) document.getElementById('zip').value = p.zip;
