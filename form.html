@@ -339,7 +339,7 @@
     <div>
       <div class="header-title">Auto Accident Intake Form</div>
       <div class="header-sub">Personal Injury · Accidente de Auto</div>
-      <span class="form-version" id="form-version" data-build="2026-09-20.1">Intake v2.9.2 · Dec 2026 · Apt auto-split</span>
+      <span class="form-version" id="form-version" data-build="2026-09-20.1">Intake v2.9.3 · Dec 2026 · Companion Apt / Unit</span>
     </div>
     <div class="header-date">
       <div id="hdate"></div>
@@ -1392,7 +1392,7 @@ function resolveAddrGroup(key) {
   var cm = String(key).match(/^c(\d+)$/);
   if (cm) {
     var cid = cm[1];
-    return { key: key, mode: 'full', street: 'c' + cid + '_address', city: 'c' + cid + '_city', state: 'c' + cid + '_state', zip: 'c' + cid + '_zip', suggest: 'c' + cid + '_addr-suggest', panel: 'c' + cid + '-addr-confirm-panel', hint: 'c' + cid + '-addr-confirm-hint', list: 'c' + cid + '-addr-confirm-candidates', status: 'c' + cid + '-addr-verify-status', badge: 'c' + cid + '-addr-verify-badge', block: 'c' + cid + '-f-address-block', alsoAccident: false };
+    return { key: key, mode: 'full', street: 'c' + cid + '_address', city: 'c' + cid + '_city', state: 'c' + cid + '_state', zip: 'c' + cid + '_zip', suggest: 'c' + cid + '_addr-suggest', panel: 'c' + cid + '-addr-confirm-panel', hint: 'c' + cid + '-addr-confirm-hint', list: 'c' + cid + '-addr-confirm-candidates', status: 'c' + cid + '-addr-verify-status', badge: 'c' + cid + '-addr-verify-badge', block: 'c' + cid + '-f-address-block', alsoAccident: false, unit: 'c' + cid + '_address2' };
   }
   var vm = String(key).match(/^v(\d+)loc$/);
   if (vm) {
@@ -2194,7 +2194,7 @@ function generatePDF() {
       sec('Companion '+(cidx+1)+' / Acompañante '+(cidx+1));
       row([['Full name',v('c'+cid+'_name')],['DOB',formatDate(v('c'+cid+'_dob'))]]);
       row([['Phone',v('c'+cid+'_tel')],['Email',v('c'+cid+'_email')]]);
-      fld('Address', [v('c'+cid+'_address'),v('c'+cid+'_city'),v('c'+cid+'_state'),v('c'+cid+'_zip')].filter(Boolean).join(', '));
+      fld('Address', [[v('c'+cid+'_address'),v('c'+cid+'_address2')].filter(Boolean).join(' '),v('c'+cid+'_city'),v('c'+cid+'_state'),v('c'+cid+'_zip')].filter(Boolean).join(', '));
       row([['Marital',v('c'+cid+'_marital')],['SSN last 4',v('c'+cid+'_ssn')],['Emergency',v('c'+cid+'_emergency')]]);
       row([['Hospital',v('c'+cid+'_hospital')],['Rescue',getTog('c'+cid+'_rescue-tg')],['Health ins.',v('c'+cid+'_health_ins')]]);
       const ci = getChecked('c'+cid+'_body-zones');
@@ -2340,7 +2340,7 @@ function renderCompanions() {
   // Preserve current values before re-render
   const saved = {}, savedToggles = {}, savedChecks = {};
   companions.forEach(id => {
-    ['name','dob','tel','email','address','city','state','zip','marital','ssn',
+    ['name','dob','tel','email','address','address2','city','state','zip','marital','ssn',
      'emergency','hospital','health_ins','job','wage','lost_work_days','priors','injury_notes'].forEach(f => {
       const el = document.getElementById('c'+id+'_'+f);
       if (el) saved['c'+id+'_'+f] = el.value;
@@ -2391,6 +2391,7 @@ function renderCompanions() {
           </div>
         </div>
       </div>
+      <div class="field gap-top"><label>Apt / Unit <span class="es">/ Apto / Unidad</span></label><input type="text" id="c${id}_address2" placeholder="Apt 4B, Unit 12…" autocomplete="off"></div>
       <div class="grid-3 gap-top">
         <div class="field"><label>City <span class="es">/ Ciudad</span></label><input type="text" id="c${id}_city" placeholder="Miami"></div>
         <div class="field"><label>State <span class="es">/ Estado</span></label><input type="text" id="c${id}_state" placeholder="FL" maxlength="2"></div>
@@ -3307,7 +3308,7 @@ function applyLeadCompanions(list) {
       if (t) { t.value = c.tel; fmtPhone(t); }
     }
     if (c.email) { var e = document.getElementById('c' + id + '_email'); if (e) e.value = c.email; }
-    if (c.address) { var a = document.getElementById('c' + id + '_address'); if (a) a.value = c.address; }
+    if (c.address) { var a = document.getElementById('c' + id + '_address'); if (a) { a.value = c.address; moveUnitToField(resolveAddrGroup('c' + id)); } }
     if (c.city) { var ci = document.getElementById('c' + id + '_city'); if (ci) ci.value = c.city; }
     if (c.state) { var st = document.getElementById('c' + id + '_state'); if (st) st.value = c.state; }
     if (c.zip) { var z = document.getElementById('c' + id + '_zip'); if (z) z.value = c.zip; }
@@ -3857,7 +3858,7 @@ function buildSummaryText() {
       if (v('c' + cid + '_tel')) head.push(v('c' + cid + '_tel'));
       if (v('c' + cid + '_email')) head.push(v('c' + cid + '_email'));
       lines.push(head.join(' | '));
-      var cAddr = [v('c' + cid + '_address'), v('c' + cid + '_city'), v('c' + cid + '_state'), v('c' + cid + '_zip')].filter(Boolean).join(', ');
+      var cAddr = [[v('c' + cid + '_address'), v('c' + cid + '_address2')].filter(Boolean).join(' '), v('c' + cid + '_city'), v('c' + cid + '_state'), v('c' + cid + '_zip')].filter(Boolean).join(', ');
       if (cAddr) lines.push('   Address: ' + cAddr);
       var cInj = getChecked('c' + cid + '_body-zones');
       if (cInj) lines.push('   Injuries: ' + cInj);
